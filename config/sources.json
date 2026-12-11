@@ -5,8 +5,12 @@
     "path_pattern": "^/news/[^/]+$",
     "exclude": [
       "/news/deadlines",
+      "/news/countries",
+      "/news",
+      "/news/deadlines",
       "/news/countries"
-    ]
+    ],
+    "selector": "a[href*='/news/']"
   },
   {
     "name": "IFTR",
@@ -17,7 +21,8 @@
   {
     "name": "European Youth Portal",
     "url": "https://youth.europa.eu/go-abroad/volunteering/opportunities_en",
-    "path_pattern": "^/solidarity/opportunity/\\d+_en/?$"
+    "path_pattern": "^/solidarity/opportunity/\\d+_en/?$",
+    "selector": "a[href*='/solidarity/opportunity/']"
   },
   {
     "name": "SALTO Youth",
@@ -29,6 +34,7 @@
     "name": "Culture Moves Europe",
     "url": "https://culture.ec.europa.eu/culture-moves-europe",
     "path_pattern": "^/culture-moves-europe/(?:funding/calls/|whats-new/news/|call-for-)[^/]+/?$",
-    "title_pattern": "(?i)individual mobility|call for"
+    "title_pattern": "(?i)individual mobility|call for",
+    "selector": "a[href*='/culture-moves-europe/']"
   }
 ]
