@@ -12,6 +12,7 @@ from urllib.robotparser import RobotFileParser
 import requests
 from bs4 import BeautifulSoup
 from intelligence import analyze, review_html
+from publication import shortlist
 
 ROOT = Path(__file__).resolve().parent
 UA = "UniversityMobilityHub/0.1"
@@ -112,6 +113,7 @@ def enrich(item):
             raise RuntimeError("Insufficient detail text")
         item.update(analyze(item["title"], text))
         item["detail_status"] = "ok"
+        item["checked_at"] = datetime.now(timezone.utc).isoformat()
     except (requests.RequestException, RuntimeError, ValueError) as exc:
         item["detail_status"] = "error"
         item["detail_error"] = str(exc)[:200]
@@ -192,9 +194,13 @@ def build():
     dest.mkdir(exist_ok=True)
     for name in ("index.html", "app.js", "style.css"):
         shutil.copyfile(ROOT / "site" / name, dest / name)
+    approved = load("data/approved.json")
+    review_file = ROOT / "review/candidates.json"
+    candidates = load("review/candidates.json") if review_file.exists() else []
+    write("build/discovery.json", {"schema_version": 1, "opportunities": shortlist(candidates, approved)})
     write("build/opportunities.json", {"schema_version": 1,
           "updated_at": datetime.now(timezone.utc).isoformat(),
-          "opportunities": active(load("data/approved.json"))})
+          "opportunities": active(approved)})
 
 
 if __name__ == "__main__":
