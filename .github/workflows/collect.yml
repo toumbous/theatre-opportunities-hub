@@ -16,12 +16,9 @@ jobs:
           python-version: '3.12'
       - run: pip install -r requirements.txt
       - run: python hub.py collect
-        env:
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: opportunities-review
           path: review/
-          retention-days: 14
+          retention-days: 7
