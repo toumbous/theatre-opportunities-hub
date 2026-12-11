@@ -51,3 +51,11 @@ footer{margin-top:24px;padding-top:16px;border-top:1px solid var(--line)}
 footer a{display:inline-block;margin-bottom:8px}
 @media(max-width:680px){.filters{grid-template-columns:1fr}main{padding:14px}header{padding:20px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* Compact view embedded in the university CMS. */
+body.hub-embed{background:transparent}
+.hub-embed main{max-width:none;padding:4px 2px 12px}
+.hub-embed header{padding:clamp(16px,3vw,26px)}
+.hub-embed h1{font-size:clamp(1.45rem,3vw,2rem)}
+.hub-embed .sources{margin:18px 0}
+.hub-embed footer{margin-top:16px}
