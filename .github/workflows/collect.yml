@@ -6,11 +6,15 @@ on:
     paths:
       - 'hub.py'
       - 'intelligence.py'
+      - 'publication.py'
       - 'config/sources.json'
       - 'tests/**'
       - '.github/workflows/collect.yml'
   schedule:
     - cron: '17 5 * * *'
+concurrency:
+  group: opportunity-collector
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
