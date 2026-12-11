@@ -16,7 +16,7 @@
   },
   {
     "name": "European Youth Portal",
-    "url": "https://youth.europa.eu/solidarity/young-people/community_en",
-    "path_pattern": "^/solidarity/placement/[^/]+/?$"
+    "url": "https://youth.europa.eu/solidarity/young-people/about_en",
+    "path_pattern": "^/solidarity/opportunity/\\d+_en/?$"
   }
 ]
