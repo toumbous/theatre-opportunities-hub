@@ -6,7 +6,7 @@ Independent pilot for discovering international mobility opportunities for unive
 
 - Python collects candidate links from configurable public sources, respecting robots.txt and stopping on access errors.
 - Rule-based relevance ranking and bounded detail-page extraction; no paid AI or external API calls.
-- Daily GitHub Actions collection produces a review artifact. Candidates are never automatically published.
+- Daily GitHub Actions collection produces a review artifact. A strict shortlist of fresh links from SALTO and the European Youth Portal is automatically published in a separate discovery feed, clearly labeled unverified. Only manually approved records enter opportunities.json.
 - Human-approved data in `data/approved.json` is validated, deduplicated and filtered by deadline.
 - GitHub Pages serves the Greek frontend and `opportunities.json`.
 
@@ -16,7 +16,7 @@ Independent pilot for discovering international mobility opportunities for unive
 2. Actions → Discover opportunities → Run workflow.
 3. Download the `opportunities-review` artifact and open index.html for a ranked review, or inspect candidates.json and report.json. Sources may change their HTML, block access or yield no links; collectors require live validation. No source is assumed to permit scraping solely because its page is public; confirm terms before enabling production collection.
 4. Verify original calls, including eligibility for Greek students, funding and deadline. Add verified entries to data/approved.json via a commit or pull request. Never publish illustrative entries.
-5. The publish workflow tests, builds and deploys the approved feed. Check the Actions log.
+5. The publish workflow tests, builds and deploys the approved feed plus the separate discovery shortlist, triggered after successful collection. Check the Actions log. If no valid artifact is available, the shortlist is empty.
 
 ## Approved record example (fictional; do not publish)
 
@@ -56,4 +56,4 @@ Open http://localhost:8000. See docs/CMS.md for CMS integration.
 
 ## Limitations
 
-This is an initial implementation, not a validated production scraper. Discovery extracts links; detail extraction checks up to eight candidates per source per run (four prioritized and four rotating). Deadline, funding, eligibility and location are unverified hints, not confirmed facts. Conflicting deadlines remain ambiguous. The review report is an artifact, not a public feed. The approved dataset contains manually verified calls only. CIVIS Agora and Eurodesk are linked from the frontend but are not yet automated collectors. Manual approval is required; collection artifacts do not accumulate across runs. Verify source terms, selectors, GitHub Pages deployment, and university CMS policies before institutional deployment.
+This is an initial implementation, not a validated production scraper. Discovery extracts links; detail extraction checks up to eight candidates per source per run (four prioritized and four rotating). Deadline, funding, eligibility and location are unverified hints, not confirmed facts. Conflicting deadlines remain ambiguous. The review report remains an artifact; discovery.json contains only selected links and explicitly tentative deadlines. Entries expire after two days without a fresh check and are never promoted to verified records by a score alone. The approved dataset contains manually verified calls only. CIVIS Agora and Eurodesk are linked from the frontend but are not yet automated collectors. Manual approval is required; collection artifacts do not accumulate across runs. Verify source terms, selectors, GitHub Pages deployment, and university CMS policies before institutional deployment.
