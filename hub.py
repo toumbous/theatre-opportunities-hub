@@ -143,7 +143,12 @@ def collect():
     # Bound network requests and prioritize likely relevant candidates across sources.
     selected = []
     for source in sources:
-        selected.extend([x for x in rows if x["source"] == source["name"]][:8])
+        pool = [x for x in rows if x["source"] == source["name"]]
+        selected.extend(pool[:4])
+        tail = pool[4:]
+        if tail:
+            offset = (date.today().toordinal() * 4) % len(tail)
+            selected.extend((tail[offset:] + tail[:offset])[:4])
     for item in selected:
         enrich(item)
         time.sleep(2)
