@@ -1,0 +1,22 @@
+[
+  {
+    "name": "On the Move",
+    "url": "https://on-the-move.org/news/deadlines",
+    "path_pattern": "^/news/[^/]+$",
+    "exclude": [
+      "/news/deadlines",
+      "/news/countries"
+    ]
+  },
+  {
+    "name": "IFTR",
+    "url": "https://iftr.org/news/",
+    "path_pattern": "^/[^/]+/?$",
+    "title_pattern": "(?i)call for|bursar|scholarship|summer school|workshop|conference|travel grant"
+  },
+  {
+    "name": "European Youth Portal",
+    "url": "https://youth.europa.eu/solidarity/young-people/community_en",
+    "path_pattern": "^/solidarity/placement/[^/]+/?$"
+  }
+]
