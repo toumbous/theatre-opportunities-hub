@@ -11,6 +11,7 @@ from urllib.robotparser import RobotFileParser
 
 import requests
 from bs4 import BeautifulSoup
+from intelligence import analyze, review_html
 
 ROOT = Path(__file__).resolve().parent
 UA = "UniversityMobilityHub/0.1"
@@ -91,6 +92,32 @@ def discover(source):
 
 
 
+def enrich(item):
+    try:
+        if not allowed(item["url"]):
+            raise RuntimeError("robots.txt disallows detail")
+        response = SESSION.get(item["url"], timeout=12, allow_redirects=False)
+        if response.status_code != 200:
+            raise RuntimeError("Detail HTTP " + str(response.status_code))
+        soup = BeautifulSoup(response.text, "html.parser")
+        if soup.title and "just a moment" in soup.title.get_text().lower():
+            raise RuntimeError("Access challenge")
+        main = soup.select_one("main, [role=main], article, #content")
+        if main is None:
+            raise RuntimeError("Missing detail content")
+        for node in main.select("script, style, nav, footer, header, aside"):
+            node.decompose()
+        text = main.get_text(" ", strip=True)
+        if len(text) < 100:
+            raise RuntimeError("Insufficient detail text")
+        item.update(analyze(item["title"], text))
+        item["detail_status"] = "ok"
+    except (requests.RequestException, RuntimeError, ValueError) as exc:
+        item["detail_status"] = "error"
+        item["detail_error"] = str(exc)[:200]
+    return item
+
+
 def collect():
     sources = load("config/sources.json")
     known = {identifier(x["url"]) for x in load("data/approved.json")}
@@ -106,10 +133,22 @@ def collect():
             report.append({"source": source["name"], "status": "error", "reason": str(e)[:250]})
         time.sleep(2)
     rows = sorted(found.values(), key=lambda x: (not x["relevance_hint"], x["title"].lower()))
+    # Bound network requests and prioritize likely relevant candidates across sources.
+    selected = []
+    for source in sources:
+        selected.extend([x for x in rows if x["source"] == source["name"]][:8])
+    for item in selected:
+        enrich(item)
+        time.sleep(2)
+    rows.sort(key=lambda x: (x.get("deadline_status") == "past",
+                              x.get("detail_status") != "ok",
+                              -x.get("score", 0), not x["relevance_hint"], x["title"].lower()))
+    report.append({"detail_checked": len(selected), "detail_ok": sum(x.get("detail_status") == "ok" for x in selected)})
     write("review/candidates.json", rows)
+    (ROOT / "review" / "index.html").write_text(review_html(rows, report), encoding="utf-8")
     write("review/report.json", report)
     print(json.dumps(report, ensure_ascii=False))
-    if not any(r["status"] == "ok" for r in report):
+    if not any(r.get("status") == "ok" for r in report):
         raise SystemExit("All sources failed; see review/report.json")
 
 
