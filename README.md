@@ -5,7 +5,7 @@ Independent pilot for discovering international mobility opportunities for unive
 ## Architecture
 
 - Python collects candidate links from configurable public sources, respecting robots.txt and stopping on access errors.
-- Optional OpenAI title-only relevance hints (not a verifier).
+- Rule-based relevance filtering; no paid AI or external API calls.
 - Daily GitHub Actions collection produces a review artifact. Candidates are never automatically published.
 - Human-approved data in `data/approved.json` is validated, deduplicated and filtered by deadline.
 - GitHub Pages serves the Greek frontend and `opportunities.json`.
@@ -38,9 +38,9 @@ Independent pilot for discovering international mobility opportunities for unive
 Categories: workshop, festival, volunteering, summer-school, conference, exchange, residency, other.
 Funding: full, partial, none, unknown. Use ISO dates. Do not claim full coverage without evidence.
 
-## Optional AI
+## Zero-cost requirement
 
-Set repository secret OPENAI_API_KEY and repository variable OPENAI_MODEL to a model available to your API account. Without both, collection is rule-based and incurs no model API charges. AI sees only public candidate titles, not secrets or private data; it does not certify facts. Limit 15 titles per run. API usage may incur charges.
+No paid APIs, API keys, subscriptions, VPS or premium runners. Use only standard GitHub-hosted runners in this public repository and GitHub Pages within free service limits. Review artifacts expire after 7 days. Set a zero spending budget with stop-usage enabled where supported in GitHub billing settings; do not enable paid features. If free limits or terms change, stop rather than incur costs.
 
 ## Local development
 
