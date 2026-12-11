@@ -68,7 +68,7 @@ def discover(source):
     if "just a moment" in soup.title.get_text().lower() if soup.title else False:
         raise RuntimeError("Access challenge; not bypassing")
     found = {}
-    for a in soup.select("main a[href], article a[href], #content a[href], [role=main] a[href]"):
+    for a in soup.select(source.get("selector", "main a[href], article a[href], #content a[href], [role=main] a[href]")):
         title = " ".join(a.stripped_strings)
         try:
             link = clean_url(urljoin(response.url, a["href"]))
@@ -132,7 +132,14 @@ def collect():
         except (requests.RequestException, RuntimeError, ValueError) as e:
             report.append({"source": source["name"], "status": "error", "reason": str(e)[:250]})
         time.sleep(2)
-    rows = sorted(found.values(), key=lambda x: (not x["relevance_hint"], x["title"].lower()))
+    # Prefer new calls over old announcements and organisation-only calls.
+    def priority(item):
+        title = item["title"]
+        years = [int(y) for y in re.findall(r"\b20\d{2}\b", title)]
+        old = bool(years and max(years) < date.today().year)
+        organisation = bool(re.search(r"residency hosts|call for organisations|call for organizations|chapter proposals|job vacancy", title, re.I))
+        return (old, organisation, not item["relevance_hint"], -max(years, default=date.today().year))
+    rows = sorted(found.values(), key=priority)
     # Bound network requests and prioritize likely relevant candidates across sources.
     selected = []
     for source in sources:
