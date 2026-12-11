@@ -28,3 +28,21 @@ async function init(){
  }catch{el("status").textContent="Η ενημέρωση δεν είναι προσωρινά διαθέσιμη. Δες τις πηγές παρακάτω.";}
 }
 init();
+
+async function discovery(){
+  const target=el("discovery-results"), status=el("discovery-status");
+  if(!target||!status)return;
+  try{
+    const r=await fetch("./discovery.json",{cache:"no-cache"});if(!r.ok)throw Error();
+    const data=await r.json(), now=Date.now(), today=new Date().toISOString().slice(0,10);
+    const candidates=data.opportunities.filter(x=>x.status==="automatic_unverified"&&x.deadline_hint>today&&now-Date.parse(x.checked_at)<=172800000&&Date.parse(x.checked_at)<=now);
+    status.textContent=candidates.length?candidates.length+" πιθανές ευκαιρίες":"Δεν υπάρχουν νέες καταχωρίσεις που περνούν τα φίλτρα.";
+    for(const x of candidates){
+      const u=new URL(x.url);if(u.protocol!=="https:")continue;
+      const card=make("article","","card");
+      card.append(make("p","Αυτόματος εντοπισμός · μη επαληθευμένο","eyebrow"),make("h2",x.title),make("p","Πιθανή προθεσμία: "+x.deadline_hint),make("p","Πηγή: "+x.source,"meta"));
+      const a=make("a","Έλεγχος στην πηγή");a.href=u.href;a.target="_blank";a.rel="noopener noreferrer";card.append(a);target.append(card);
+    }
+  }catch{status.textContent="Δεν υπάρχουν προσωρινά διαθέσιμα αποτελέσματα αυτόματης αναζήτησης.";}
+}
+discovery();
