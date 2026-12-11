@@ -198,6 +198,9 @@ def embed_markup(html):
         link.decompose()
         if following and following.name == "br":
             following.decompose()
+    for anchor in soup.select("a[href]"):
+        anchor["target"] = "_blank"
+        anchor["rel"] = "noopener noreferrer"
     return str(soup)
 
 
