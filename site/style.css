@@ -1,1 +1,53 @@
-:root{font:16px/1.6 system-ui,sans-serif;color:#222b3b;background:#f6f7fa}*{box-sizing:border-box}body{margin:0}main{max-width:1100px;margin:auto;padding:clamp(16px,4vw,48px)}header{background:#20364f;color:white;border-radius:20px;padding:clamp(24px,5vw,60px)}h1{font-size:clamp(2rem,4.6vw,3.8rem);line-height:1.12;margin:.4em 0;max-width:760px}h2{font-size:1.25rem;line-height:1.3}.eyebrow{font-size:.78rem;letter-spacing:.08em;font-weight:700}.filters{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px;margin:26px 0}label{display:grid;gap:6px;font-weight:600}input,select{width:100%;padding:12px;border:1px solid #c9cfd8;border-radius:8px;font:inherit;background:white;color:#222b3b}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:16px}.card,.sources{background:white;border:1px solid #dfe3e9;border-radius:14px;padding:20px}.card p{margin:.5em 0}.meta,footer{font-size:.85rem;color:#596679}.sources{margin:28px 0}a{color:#245e91;font-weight:600}footer{margin-top:24px}@media(max-width:680px){.filters{grid-template-columns:1fr}}
+/* Theatre Studies-inspired palette, based on previously used page styles.
+   Keep the interface self-contained: no external fonts, assets or services. */
+:root {
+  --primary:#862c23;
+  --primary-hover:#6f241d;
+  --paper:#f5f1e6;
+  --surface:#fff;
+  --soft:#fbfaf8;
+  --line:#e2dad1;
+  --text:#2b2b2b;
+  --muted:#6a625b;
+  --radius:14px;
+  font:16px/1.7 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Arial,sans-serif;
+  color:var(--text);
+  background:var(--soft);
+}
+*{box-sizing:border-box}
+body{margin:0}
+main{max-width:1100px;margin:auto;padding:clamp(16px,3vw,36px)}
+header{position:relative;background:var(--paper);border:1px solid var(--line);border-left:5px solid var(--primary);border-radius:var(--radius);padding:clamp(22px,4vw,40px);overflow:hidden}
+header p{max-width:76ch;margin:.5rem 0 0}
+header .eyebrow{color:var(--primary);margin:0 0 .65rem}
+h1,h2,h3{color:var(--primary);font-weight:650;line-height:1.28;overflow-wrap:anywhere}
+h1{font-size:clamp(1.7rem,3.8vw,2.65rem);margin:.15rem 0 .6rem;letter-spacing:-.025em}
+h2{font-size:1.35rem;margin:0 0 .65rem}
+.eyebrow{font-size:.77rem;letter-spacing:.055em;font-weight:700;color:var(--muted)}
+.section-title{border-bottom:1px solid var(--line);padding-bottom:.65rem;margin:1.8rem 0 1rem}
+.filters{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px;padding:16px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);margin:0 0 12px}
+label{display:grid;gap:6px;font-size:.88rem;font-weight:650;min-width:0}
+input,select{width:100%;min-width:0;padding:10px 12px;border:1px solid #c8bfb5;border-radius:8px;font:inherit;background:var(--surface);color:var(--text)}
+:focus-visible{outline:3px solid var(--primary);outline-offset:3px}
+#status,#discovery-status{font-size:.9rem;color:var(--muted);margin:12px 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:16px}
+.card,.sources{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:clamp(16px,2.5vw,24px)}
+.card{display:flex;flex-direction:column;border-top:3px solid var(--primary);box-shadow:0 3px 12px rgba(62,42,30,.045);transition:border-color .18s ease,box-shadow .18s ease}
+.card:hover{border-color:#b99b91;box-shadow:0 5px 16px rgba(62,42,30,.08)}
+.card h2{font-size:1.2rem;margin:.35rem 0 .7rem}
+.card p{margin:.4em 0;overflow-wrap:anywhere}
+.card .eyebrow{color:var(--primary)}
+.card .meta,footer{font-size:.83rem;color:var(--muted)}
+.card>a{align-self:flex-start;margin-top:auto;padding:.55rem .9rem;background:var(--primary);color:white;border-radius:8px;text-decoration:none;font-size:.9rem}
+.card>a:hover{background:var(--primary-hover);color:white}
+.sources{margin:24px 0}
+.sources>p{margin:.5rem 0 1rem}
+#discovery-results .card{background:var(--soft);border-top-color:#a19788}
+#discovery-results .card>a{color:var(--primary);background:var(--surface);border:1px solid var(--primary)}
+#discovery-results .card>a:hover{background:var(--paper)}
+a{color:var(--primary);font-weight:600;text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{color:var(--primary-hover)}
+footer{margin-top:24px;padding-top:16px;border-top:1px solid var(--line)}
+footer a{display:inline-block;margin-bottom:8px}
+@media(max-width:680px){.filters{grid-template-columns:1fr}main{padding:14px}header{padding:20px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
