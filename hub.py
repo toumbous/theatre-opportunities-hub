@@ -188,12 +188,29 @@ def active(records, today=None):
     return sorted(result, key=lambda x: x["deadline"])
 
 
+def embed_markup(html):
+    """Derive CMS view from the same standalone frontend."""
+    soup = BeautifulSoup(html, "html.parser")
+    soup.body["class"] = [*soup.body.get("class", []), "hub-embed"]
+    link = soup.footer.find("a") if soup.footer else None
+    if link:
+        following = link.find_next_sibling()
+        link.decompose()
+        if following and following.name == "br":
+            following.decompose()
+    return str(soup)
+
+
 def build():
     import shutil
     dest = ROOT / "build"
     dest.mkdir(exist_ok=True)
     for name in ("index.html", "app.js", "style.css"):
         shutil.copyfile(ROOT / "site" / name, dest / name)
+    (dest / "embed.html").write_text(
+        embed_markup((ROOT / "site" / "index.html").read_text(encoding="utf-8")),
+        encoding="utf-8",
+    )
     approved = load("data/approved.json")
     review_file = ROOT / "review/candidates.json"
     candidates = load("review/candidates.json") if review_file.exists() else []
