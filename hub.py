@@ -14,7 +14,7 @@ from bs4 import BeautifulSoup
 from intelligence import analyze, review_html
 from resilience import merge_reviews
 from publication import shortlist
-from student import assess, assess_hyp, topics, assess_agora, assess_eurodesk, assess_greek_youth
+from student import assess, assess_hyp, topics, assess_agora, assess_eurodesk, assess_greek_youth, assess_swipe, assess_duth
 
 ROOT = Path(__file__).resolve().parent
 UA = "UniversityMobilityHub/0.1"
@@ -52,7 +52,18 @@ def clean_url(value):
         if len(ids) != 1 or not re.fullmatch(r"node/\d+", ids[0]):
             raise ValueError("Not a DUTH article")
         query = urlencode({"q": ids[0]})
-    return urlunsplit((p.scheme, p.netloc, p.path, query, ""))
+    if p.hostname == "www.minedu.gov.gr" and p.path == "/":
+        args = parse_qs(p.query)
+        article = args.get("id", [])
+        if args.get("view") != ["article"] or len(article)!=1 or not re.fullmatch(r"\d+(?::[\w.-]+)?",article[0]):
+            raise ValueError("Not a Ministry article")
+        fields={"id":article[0],"view":"article"}
+        if len(args.get("catid",[]))==1 and args["catid"][0].isdigit():
+            fields["catid"]=args["catid"][0]
+        query=urlencode(fields)
+    host=p.netloc
+    if host=="www.on-the-move.org": host="on-the-move.org"
+    return urlunsplit((p.scheme, host, p.path, query, ""))
 
 
 def identifier(url):
@@ -81,6 +92,9 @@ def discover(source):
     if not allowed(url):
         raise RuntimeError("robots.txt unavailable or disallows access")
     response = SESSION.get(url, timeout=25)
+    if response.status_code in (500,502,503,504):
+        time.sleep(3)
+        response = SESSION.get(url, timeout=25)
     response.raise_for_status()
     if urlsplit(response.url).hostname.removeprefix("www.") != urlsplit(url).hostname.removeprefix("www."):
         raise RuntimeError("Unexpected redirect")
@@ -123,6 +137,8 @@ def discover(source):
             continue
         if not re.search(source["path_pattern"], p.path) or p.path.rstrip("/") in source.get("exclude", []):
             continue
+        if source.get("short_title") and title:
+            title = re.split(r"\s+(?:Volunteering|Youth exchange|Training course)\s*[-–·]",title, maxsplit=1,flags=re.I)[0].strip() or title
         if not 12 <= len(title) <= 650:
             if source["name"] in ("European Youth Portal", "Eurodesk", "CIVIS Agora"):
                 title = source["name"] + " opportunity " + "-".join(re.findall(r"\d+", p.path))
@@ -131,6 +147,8 @@ def discover(source):
         if source.get("title_pattern") and not re.search(source["title_pattern"], title):
             continue
         key = identifier(link)
+        if key in found and len(found[key]["title"]) >= len(title[:250]):
+            continue
         found[key] = {"id": key, "title": title[:250], "url": link, "source": source["name"],
                       "relevance_hint": bool(TERMS.search(title)), "status": "pending_review", "browser_detail": bool(source.get("browser_detail")), "greek_youth": bool(source.get("greek_youth"))}
     if not found:
@@ -159,6 +177,12 @@ def enrich(item):
             main = soup.select_one(".entry-content, .post-content, .elementor-location-single")
         if item["source"] == "Hellenic Youth Participation":
             main = soup.body
+        elif item["source"] == "SALTO Youth":
+            main = soup.select_one("#maincontent, #main-content, #main, main, #content") or soup.body
+        elif item["source"] == "Γραφείο Διασύνδεσης ΔΠΘ":
+            main = soup.select_one("#content .node, .node") or main or soup.body
+        elif item["source"] == "Swipe Europe":
+            main = soup.select_one("main, article, [role=main]") or soup.body
         if item.get("browser_detail") and (main is None or not re.search(r"application deadline|deadline|eligibility|who can apply", main.get_text(" ", strip=True), re.I)):
             from browser_discovery import render
             markup, _ = render(item["url"], "main h1, main h2, article h1", allowed, UA)
@@ -171,7 +195,7 @@ def enrich(item):
         text = main.get_text(" ", strip=True)
         if len(text) < 100:
             raise RuntimeError("Insufficient detail text")
-        if item["source"] in ("European Youth Portal", "Eurodesk", "CIVIS Agora"):
+        if item["source"] in ("European Youth Portal", "Eurodesk", "CIVIS Agora", "Swipe Europe"):
             heading = main.find("h1")
             if heading and heading.get_text(strip=True) and heading.get_text(strip=True).lower() not in ("opportunity detail page", "opportunity finder", "civis agora"):
                 item["title"] = heading.get_text(" ", strip=True)[:250]
@@ -195,6 +219,10 @@ def enrich(item):
             item.update(assess_agora(item["title"], text))
         elif item["source"] == "Eurodesk":
             item.update(assess_eurodesk(item["title"], text))
+        elif item["source"] == "Swipe Europe":
+            item.update(assess_swipe(item["title"], text))
+        elif item["source"] == "Γραφείο Διασύνδεσης ΔΠΘ":
+            item.update(assess_duth(item["title"], text))
         elif item.get("greek_youth"):
             item.update(assess_greek_youth(item["title"], text, item["source"]))
         else:
@@ -215,7 +243,7 @@ def collect():
     for source in sources:
         try:
             rows, errors = [], []
-            for url in dict.fromkeys([source["url"], source.get("extra_url", source["url"])]):
+            for url in dict.fromkeys([source["url"], source.get("extra_url", source["url"]), *source.get("extra_urls", [])]):
                 try:
                     rows.extend(discover(dict(source, url=url)))
                 except (requests.RequestException, RuntimeError, ValueError, ImportError) as exc:
@@ -238,6 +266,10 @@ def collect():
         old = bool(years and max(years) < date.today().year)
         organisation = bool(re.search(r"residency hosts|call for organisations|call for organizations|chapter proposals|job vacancy", title, re.I))
         student = bool(re.search(r"student|youth|young|teen|summer school|volunteer|exchange|criticism|φοιτητ|ανταλλαγ|εθελοντ|υποτροφ", title, re.I))
+        if item["source"] == "Swipe Europe":
+            return (old, organisation, not bool(re.search(r"theat|drama|dance|art\b|cultur|school|educat|children|festival|creative|storytell|museum|heritage",title,re.I)),not student,-max(years,default=date.today().year))
+        if item["source"] == "Γραφείο Διασύνδεσης ΔΠΘ":
+            return (old, organisation, not bool(re.search(r"ανταλλαγ|εθελοντ|volunteer|youth exchange",title,re.I)),not student,-max(years,default=date.today().year))
         if item["source"] == "Hellenic Youth Participation":
             return (False, False, False, False, -int(parse_qs(urlsplit(item["url"]).query)["Opportunity_id"][0]))
         return (old, organisation, not student, not item["relevance_hint"], -max(years, default=date.today().year))

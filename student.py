@@ -145,3 +145,51 @@ def assess_greek_youth(title,text,source):
              funding_signal=funded,student_score=60+x["subject_score"]+(25 if funded else 0),
              category_hint="exchange" if re.search(r"youth exchange|ανταλλαγ[ήέ] νέων",combined,re.I) else "volunteering")
     return x
+
+
+def _label(text, start, end):
+    m=re.search(r"\b(?:"+start+r")\s*:?\s*(.{1,1800}?)(?=\s+(?:"+end+r")\b|$)",text,re.I)
+    return m.group(1).strip() if m else ""
+
+def assess_swipe(title,text):
+    """Public call details only: a country listing alone never proves eligibility."""
+    kind=_label(text,"Type","Organised by|Where|When")
+    where=_label(text,"Where","When|Who can apply")
+    age=_label(text,"Who can apply","Open to participants from|Deadline")
+    countries=_label(text,"Open to participants from","Deadline|Participation fee|Travel costs|Topics")
+    content=_label(text,"About this call","How to apply|Before applying")
+    x=assess(title,content or text[:2000])
+    x.update(audience_hint="unknown",greece_hint=False,mobility_hint=False,student_score=0,funding_signal=False)
+    m=re.search(r"\b(?:ages?|aged)\s+(\d{2})\s*[–−-]\s*(\d{2})\b",age,re.I)
+    if not m or not 18<=int(m.group(2))<=99 or not 1<=int(m.group(1))<=25: return x
+    eligible=bool(re.search(r"\bGreece\b|\bEU and Erasmus\+ programme countries\b|\bEU member states\b|\bErasmus\+ programme countries\b",countries,re.I))
+    if not eligible or not where or "," not in where or re.search(r"\bGreece\b|online|Ελλάδα",where,re.I): return x
+    if not re.search(r"ESC volunteering|Erasmus\+ youth exchange|youth exchange",kind,re.I) or re.search(r"training course|webinar",kind,re.I): return x
+    if re.search(r"applications (?:are |have )?closed|no longer accepting|deadline has passed|fully online",text,re.I): return x
+    if re.search(r"professional experience (?:is )?required|university degree (?:is )?required|youth workers only",content,re.I): return x
+    costs=_label(text,"Travel costs","Topics|About this call|How to apply")
+    funded=bool(re.search(r"reimburs|covered|provided",costs,re.I)) and not NEG.search(costs)
+    x.update(audience_hint="undergraduate",greece_hint=True,mobility_hint=True,local_or_online=False,
+             blocked=False,country_hint=where[:100],funding_signal=funded,
+             category_hint="exchange" if "exchange" in kind.lower() else "volunteering",
+             student_score=60+x["subject_score"]+(25 if funded else 0))
+    return x
+
+def assess_duth(title,text):
+    """Use university republications, retaining the actual public DUTH URL."""
+    x=assess(title,text)
+    x.update(audience_hint="unknown",greece_hint=False,mobility_hint=False,student_score=0)
+    if not re.search(r"Γεωγραφική Περιοχή\s*:?\s*Εξωτερικό",text,re.I): return x
+    if re.search(r"Θεσσαλονίκη|στην Αθήνα|στην Ελλάδα|online|διαδικτυακ",title,re.I): return x
+    if not re.search(r"ανταλλαγ[ήέ] νέων|youth exchange|πρόγραμμ\w* εθελοντισμού",title,re.I): return x
+    if not re.search(r"(?:νέ(?:ους|οι|ων)|συμμετέχοντες|participants|young people).{0,55}(?:από (?:την )?Ελλάδα|from Greece)",text,re.I):
+        # A Greek sending organisation and an explicit age range are useful evidence
+        # of potential access, not verification of the individual's nationality.
+        if not (re.search(r"μέσω (?:του |των )?(?:You in Europe|Ενωμένων Κοινωνιών των Βαλκανίων|Hellenic Youth Participation)",title,re.I) and re.search(r"\b18\s*[–−-]\s*30\b",text)): return x
+    if re.search(r"αιτήσεις έχουν κλείσει|applications (?:are |have )?closed|youth workers only|teachers only",text,re.I): return x
+    funded=bool(re.search(r"Οικονομικό Καθεστώς Προγράμματος Διά Βίου Μάθησης\s*:?\s*Υποτροφία|travel costs.{0,30}covered|καλύπτει τα (?:εισιτήρια|μεταφορικά|έξοδα)",text,re.I))
+    x.update(audience_hint="undergraduate",greece_hint=True,mobility_hint=True,
+             local_or_online=False,blocked=False,funding_signal=funded,
+             category_hint="exchange" if re.search(r"ανταλλαγ|exchange",title,re.I) else "volunteering",
+             student_score=60+x["subject_score"]+(25 if funded else 0))
+    return x

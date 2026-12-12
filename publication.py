@@ -4,6 +4,9 @@ from datetime import date, datetime, timedelta, timezone
 from urllib.parse import urlsplit
 
 TRUSTED = {
+    "Swipe Europe": ("swipeeurope.org", r"/call/[^/]+/?"),
+    "Γραφείο Διασύνδεσης ΔΠΘ": ("euraxess.duth.gr", r"/portal/?"),
+    "United Societies of Balkans": ("www.usbngo.gr", r"/youth-move/[^/]+/?"),
     "You in Europe": ("youineurope.gr", r"/[^/]+/?"),
     "U.Grow": ("u-grow.gr", r"/(?:el/)?[^/]+/?"),
     "Imagine Heritage": ("imagineheritage.com", r"/20\d{2}/\d{2}/\d{2}/[^/]+/?"),
@@ -31,7 +34,7 @@ def shortlist(rows, approved, today=None, now=None):
             title, url = x["title"], x["url"]
             host, path = TRUSTED[x["source"]]
             u = urlsplit(url)
-            if u.scheme != "https" or u.netloc != host or not re.fullmatch(path, u.path) or u.fragment or (not re.fullmatch(r"Opportunity_id=\d+", u.query) if x["source"] == "Hellenic Youth Participation" else bool(u.query)):
+            if u.scheme != "https" or u.netloc != host or not re.fullmatch(path, u.path) or u.fragment or (not re.fullmatch(r"Opportunity_id=\d+", u.query) if x["source"] == "Hellenic Youth Participation" else (not re.fullmatch(r"q=node%2[Ff]\d+",u.query) if x["source"]=="Γραφείο Διασύνδεσης ΔΠΘ" else bool(u.query))):
                 continue
             if url.rstrip("/") in known or EXCLUDED.search(title) or re.fullmatch(r"(?:Eurodesk|CIVIS Agora|European Youth Portal) opportunity [\d-]+",title):
                 continue

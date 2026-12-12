@@ -8,23 +8,52 @@
     "detail_limit": 20
   },
   {
+    "name": "Swipe Europe",
+    "url": "https://swipeeurope.org/calls/from/greece/",
+    "extra_url": "https://swipeeurope.org/calls/from/greece/page/2/",
+    "extra_urls": [
+      "https://swipeeurope.org/calls/from/greece/page/3/",
+      "https://swipeeurope.org/calls/from/greece/page/5/"
+    ],
+    "path_pattern": "^/call/[^/]+/?$",
+    "selector": "a[href*='/call/']",
+    "detail_limit": 20,
+    "short_title": true
+  },
+  {
+    "name": "United Societies of Balkans",
+    "url": "https://www.usbngo.gr/",
+    "extra_url": "https://www.usbngo.gr/youth-move",
+    "path_pattern": "^/youth-move/[^/]+/?$",
+    "selector": "a[href*='/youth-move/']",
+    "title_pattern": "(?i)ανταλλαγ|εθελοντ|youth exchange|volunteer|ESC",
+    "detail_limit": 8,
+    "greek_youth": true
+  },
+  {
     "name": "You in Europe",
     "url": "https://youineurope.gr/",
-    "path_pattern": "^/(?!category/|tag/|author/|page/)[^/]+/?$",
+    "path_pattern": "^/(?:[^/]+/){0,2}[^/]+/?$",
     "selector": "a[href]",
-    "title_pattern": "(?i)youth exchange|volunteer|solidarity corps|erasmus|sending|open call|ανταλλαγ|εθελοντ|πρόσκληση συμμετοχ|ευκαιρία συμμετοχ",
+    "title_pattern": "(?i)youth exchange|volunteer|solidarity corps|erasmus|sending|open call|ανταλλαγ|εθελοντ|πρόσκληση συμμετοχ|ευκαιρία συμμετοχ|ευκαιρί|ESC",
     "detail_limit": 10,
     "greek_youth": true,
-    "rss": true
+    "rss": true,
+    "extra_url": "https://youineurope.gr/zise-tin-empeiria/programmata-ethelontismoy/"
   },
   {
     "name": "Γραφείο Διασύνδεσης ΔΠΘ",
-    "url": "https://euraxess.duth.gr/portal/?q=education",
-    "extra_url": "https://euraxess.duth.gr/portal/?q=node",
+    "url": "https://euraxess.duth.gr/portal/?q=latest",
+    "extra_url": "https://euraxess.duth.gr/portal/?q=training",
     "path_pattern": "^/portal/?$",
     "selector": "a[href*='node']",
-    "title_pattern": "(?i)υποτροφ|θεριν|summer school|open call|πρόσκληση|scholarship|κινητικότητ|ανταλλαγ|fellowship|residenc|mobility|εθελοντ|volunteer|youth exchange",
-    "detail_limit": 8
+    "title_pattern": "(?i)ανταλλαγ|εθελοντ|volunteer|youth exchange|summer school|θεριν|υποτροφ|scholarship",
+    "detail_limit": 16,
+    "extra_urls": [
+      "https://euraxess.duth.gr/portal/?q=education",
+      "https://euraxess.duth.gr/portal/?q=volunteering%2Fsearch",
+      "https://euraxess.duth.gr/portal/?page=1&q=node"
+    ]
   },
   {
     "name": "Πρεσβεία Ιαπωνίας",
@@ -143,10 +172,10 @@
   {
     "name": "Υπουργείο Παιδείας",
     "url": "https://www.minedu.gov.gr/anotati-ekpaidefsi/ypotrofies-klirodotimata-anotati-ekpaidefsi",
-    "path_pattern": "^/(?:site|anotati-ekpaidefsi/ypotrofies-klirodotimata-anotati-ekpaidefsi)/\\d+-[^/]+/?$",
+    "path_pattern": "^/(?:|(?:site|anotati-ekpaidefsi/ypotrofies-klirodotimata-anotati-ekpaidefsi)/\\d+-[^/]+)/?$",
     "selector": "a[href]",
-    "title_pattern": "(?i)υποτροφ.{0,100}(κυβέρνησ|κράτ|εξωτερικ|θεριν|θέρους)|προκήρυξη υποτροφ",
-    "detail_limit": 5,
+    "title_pattern": "(?i)υποτροφ|θεριν|θέρους|DUO.Korea",
+    "detail_limit": 6,
     "extra_url": "https://www.minedu.gov.gr/",
     "browser": true
   },
@@ -182,7 +211,7 @@
   {
     "name": "On the Move",
     "url": "https://on-the-move.org/news/deadlines",
-    "path_pattern": "^/news/[^/]+$",
+    "path_pattern": "^/news/[^/]+/?$",
     "exclude": [
       "/news/deadlines",
       "/news/countries",
@@ -191,7 +220,8 @@
       "/news/countries"
     ],
     "selector": "a[href*='/news/']",
-    "detail_limit": 8
+    "detail_limit": 10,
+    "extra_url": "https://www.on-the-move.org/news/deadlines"
   },
   {
     "name": "IFTR",
@@ -214,7 +244,7 @@
     "url": "https://www.salto-youth.net/tools/european-training-calendar/browse",
     "path_pattern": "^/tools/european-training-calendar/training/[^/]+\\.\\d+/?$",
     "selector": "a[href*='/tools/european-training-calendar/training/']",
-    "detail_limit": 10
+    "detail_limit": 12
   },
   {
     "name": "Culture Moves Europe",
@@ -232,7 +262,8 @@
     "path_pattern": "^/anakoinoseis_kai_ekdiloseis/proboli_anakoinosis/[^/]+/?$",
     "selector": "a[href*='proboli_anakoinosis/']",
     "title_pattern": "(?i)BIPs?|ΜΙΚΤΗΣ ΚΙΝΗΤΙΚΟΤΗΤΑΣ|Blended Intensive",
-    "detail_limit": 6
+    "detail_limit": 6,
+    "extra_url": "https://www.interel.uoa.gr/anakoinoseis_kai_ekdiloseis/anakoinoseis/"
   },
   {
     "name": "ForesTEEN",
