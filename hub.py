@@ -13,7 +13,7 @@ import requests
 from bs4 import BeautifulSoup
 from intelligence import analyze, review_html
 from publication import shortlist
-from student import assess, assess_hyp, topics
+from student import assess, assess_hyp, topics, assess_agora, assess_eurodesk
 
 ROOT = Path(__file__).resolve().parent
 UA = "UniversityMobilityHub/0.1"
@@ -78,7 +78,9 @@ def discover(source):
         raise RuntimeError("Access challenge; not bypassing")
     selector = source.get("selector", "main a[href], article a[href], #content a[href], [role=main] a[href]")
     base_url = response.url
-    if source.get("browser") and not soup.select(selector):
+    def matching_links(markup, base):
+        return any(re.search(source["path_pattern"], urlsplit(urljoin(base, a.get("href", ""))).path) for a in markup.select(selector))
+    if source.get("browser") and not matching_links(soup, base_url):
         from browser_discovery import render
         try:
             markup, base_url = render(response.url, selector, allowed, UA)
@@ -98,15 +100,15 @@ def discover(source):
         if not re.search(source["path_pattern"], p.path) or p.path.rstrip("/") in source.get("exclude", []):
             continue
         if not 15 <= len(title) <= 250:
-            if source["name"] == "European Youth Portal":
-                title = "European Solidarity Corps opportunity " + re.search(r"\d+", p.path).group()
+            if source["name"] in ("European Youth Portal", "Eurodesk", "CIVIS Agora"):
+                title = source["name"] + " opportunity " + "-".join(re.findall(r"\d+", p.path))
             else:
                 continue
         if source.get("title_pattern") and not re.search(source["title_pattern"], title):
             continue
         key = identifier(link)
         found[key] = {"id": key, "title": title, "url": link, "source": source["name"],
-                      "relevance_hint": bool(TERMS.search(title)), "status": "pending_review"}
+                      "relevance_hint": bool(TERMS.search(title)), "status": "pending_review", "browser_detail": bool(source.get("browser_detail"))}
     if not found:
         raise RuntimeError("No matching links; sample paths: " + ", ".join(sorted({urlsplit(urljoin(base_url, a.get("href", ""))).path[:100] for a in soup.select("a[href]") if re.search(r"opportun|program|course|bip|share", a.get("href",""),re.I)})[:8]))
     values = list(found.values())
@@ -127,10 +129,15 @@ def enrich(item):
         if soup.title and "just a moment" in soup.title.get_text().lower():
             raise RuntimeError("Access challenge")
         main = soup.select_one("main, [role=main], article, #content")
-        if item["source"] in ("Hellenic Youth Participation", "European Youth Portal", "CIVIS ΕΚΠΑ", "ForesTEEN", "Eurodesk") and main is None:
+        if item["source"] in ("Hellenic Youth Participation", "European Youth Portal", "CIVIS ΕΚΠΑ", "CIVIS Agora", "ForesTEEN", "Eurodesk", "Culture Moves Europe") and main is None:
             main = soup.body
         if item["source"] == "Hellenic Youth Participation":
             main = soup.body
+        if item.get("browser_detail") and (main is None or not re.search(r"application deadline|deadline|eligibility|who can apply", main.get_text(" ", strip=True), re.I)):
+            from browser_discovery import render
+            markup, _ = render(item["url"], "main h1, main h2, article h1", allowed, UA)
+            soup = BeautifulSoup(markup, "html.parser")
+            main = soup.select_one("main, [role=main], article, #content") or soup.body
         if main is None:
             raise RuntimeError("Missing detail content")
         for node in main.select("script, style, nav, footer, header, aside"):
@@ -138,9 +145,9 @@ def enrich(item):
         text = main.get_text(" ", strip=True)
         if len(text) < 100:
             raise RuntimeError("Insufficient detail text")
-        if item["source"] == "European Youth Portal":
+        if item["source"] in ("European Youth Portal", "Eurodesk", "CIVIS Agora"):
             heading = main.find("h1")
-            if heading and "opportunity detail" not in heading.get_text(strip=True).lower():
+            if heading and heading.get_text(strip=True) and heading.get_text(strip=True).lower() not in ("opportunity detail page", "opportunity finder", "civis agora"):
                 item["title"] = heading.get_text(" ", strip=True)[:250]
         item.update(analyze(item["title"], text))
         if item["source"] == "Hellenic Youth Participation":
@@ -154,11 +161,15 @@ def enrich(item):
         elif item["source"] == "CIVIS ΕΚΠΑ":
             from student import assess_civis
             item.update(assess_civis(item["title"], text))
+        elif item["source"] == "CIVIS Agora":
+            item.update(assess_agora(item["title"], text))
+        elif item["source"] == "Eurodesk":
+            item.update(assess_eurodesk(item["title"], text))
         else:
             item.update(assess(item["title"], text))
         item["detail_status"] = "ok"
         item["checked_at"] = datetime.now(timezone.utc).isoformat()
-    except (requests.RequestException, RuntimeError, ValueError) as exc:
+    except (requests.RequestException, RuntimeError, ValueError, ImportError) as exc:
         item["detail_status"] = "error"
         item["detail_error"] = str(exc)[:200]
     return item
@@ -170,13 +181,16 @@ def collect():
     found, report = {}, []
     for source in sources:
         try:
-            rows = discover(source)
-            if source.get("extra_url"):
+            rows, errors = [], []
+            for url in dict.fromkeys([source["url"], source.get("extra_url", source["url"])]):
                 try:
-                    extra = discover(dict(source, url=source["extra_url"]))
-                    rows = list({x["id"]:x for x in rows + extra}.values())
-                except (requests.RequestException, RuntimeError, ValueError):
-                    pass
+                    rows.extend(discover(dict(source, url=url)))
+                except (requests.RequestException, RuntimeError, ValueError, ImportError) as exc:
+                    errors.append(str(exc)[:180])
+                time.sleep(1)
+            rows = list({x["id"]:x for x in rows}.values())
+            if not rows:
+                raise RuntimeError("; ".join(errors) or "No matching links")
             report.append({"source": source["name"], "count": len(rows), "status": "ok"})
             for item in rows:
                 if item["id"] not in known:
@@ -214,7 +228,13 @@ def collect():
     rows.sort(key=lambda x: (x.get("deadline_status") == "past",
                               x.get("detail_status") != "ok",
                               -x.get("student_score", 0), not x["relevance_hint"], x["title"].lower()))
-    report.append({"detail_checked": len(selected), "detail_ok": sum(x.get("detail_status") == "ok" for x in selected), "public_discovery_count": len(shortlist(rows, load("data/approved.json")))})
+    public = shortlist(rows, load("data/approved.json"))
+    for entry in report:
+        name = entry["source"]
+        entry["detail_checked"] = sum(x["source"] == name for x in selected)
+        entry["detail_ok"] = sum(x["source"] == name and x.get("detail_status") == "ok" for x in selected)
+        entry["published"] = sum(x["source"] == name for x in public)
+    report.append({"detail_checked": len(selected), "detail_ok": sum(x.get("detail_status") == "ok" for x in selected), "public_discovery_count": len(public)})
     write("review/candidates.json", rows)
     (ROOT / "review" / "index.html").write_text(review_html(rows, report), encoding="utf-8")
     write("review/report.json", report)

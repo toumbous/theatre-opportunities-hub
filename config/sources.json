@@ -30,10 +30,10 @@
   },
   {
     "name": "European Youth Portal",
-    "url": "https://youth.europa.eu/go-abroad/volunteering/opportunities",
+    "url": "https://youth.europa.eu/go-abroad/volunteering/opportunities_en",
     "path_pattern": "^/solidarity/opportunity/\\d+(?:_en)?/?$",
     "selector": "a[href*='/solidarity/opportunity/']",
-    "detail_limit": 10,
+    "detail_limit": 14,
     "browser": true,
     "extra_url": "https://youth.europa.eu/solidarity/young-people/about_en"
   },
@@ -46,18 +46,20 @@
   },
   {
     "name": "Culture Moves Europe",
-    "url": "https://culture.ec.europa.eu/culture-moves-europe/funding/calls",
-    "path_pattern": "^/culture-moves-europe/(?:funding/calls/|whats-new/news/|call-for-)[^/]+/?$",
+    "url": "https://culture.ec.europa.eu/culture-moves-europe/whats-new/calls",
+    "path_pattern": "^/(?:culture-moves-europe/(?:whats-new/news/[^/]+|call-for-(?:individual-mobility|residency-hosts))|funding/calls/[^/]+)/?$",
     "title_pattern": "(?i)individual mobility|call for",
-    "selector": "a[href*='/culture-moves-europe/']",
-    "detail_limit": 2
+    "selector": "a[href*='/culture-moves-europe/whats-new/news/'],a[href*='/culture-moves-europe/call-for-'],a[href*='/funding/calls/']",
+    "detail_limit": 4,
+    "extra_url": "https://culture.ec.europa.eu/culture-moves-europe/home",
+    "browser": true
   },
   {
     "name": "CIVIS ΕΚΠΑ",
     "url": "https://www.interel.uoa.gr/erasmus/anakoinoseis/",
     "path_pattern": "^/anakoinoseis_kai_ekdiloseis/proboli_anakoinosis/[^/]+/?$",
     "selector": "a[href*='proboli_anakoinosis/']",
-    "title_pattern": "(?i)CIVIS|BIPs|ΜΙΚΤΗΣ ΚΙΝΗΤΙΚΟΤΗΤΑΣ",
+    "title_pattern": "(?i)BIPs?|ΜΙΚΤΗΣ ΚΙΝΗΤΙΚΟΤΗΤΑΣ|Blended Intensive",
     "detail_limit": 6
   },
   {
@@ -71,9 +73,20 @@
   {
     "name": "Eurodesk",
     "url": "https://programmes.eurodesk.eu/en?search-by=on&targets%5BYoung+People%5D=Young+People",
-    "path_pattern": "^/(?:programme|programmes|opportunity|opportunities)/[^/]+/?$",
-    "selector": "a[href*='/programme/'],a[href*='/programmes/'],a[href*='/opportunity/'],a[href*='/opportunities/']",
+    "path_pattern": "^/(?:[a-z]{2}/)?programme/\\d+(?:/[a-z]{2})?/?$",
+    "selector": "a[href*='/programme/']",
     "browser": true,
-    "detail_limit": 6
+    "detail_limit": 10,
+    "extra_url": "https://programmes.eurodesk.eu/en",
+    "browser_detail": true
+  },
+  {
+    "name": "CIVIS Agora",
+    "url": "https://civis-agora.widening.eu/civis-student-courses",
+    "path_pattern": "^/offering/\\d+/\\d+/?$",
+    "selector": "a[href*='/offering/']",
+    "browser": true,
+    "browser_detail": true,
+    "detail_limit": 10
   }
 ]

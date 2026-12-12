@@ -91,3 +91,31 @@ def assess_civis(title,text):
     x.update(audience_hint="undergraduate",greece_hint=True,mobility_hint=True,blocked=False,
              local_or_online=False,funding_signal=funded,student_score=60+x["subject_score"]+(25 if funded else 0),category_hint="exchange")
     return x
+
+
+def assess_agora(title,text):
+    """Bachelor access and physical mobility must be explicit, not inferred from CIVIS branding."""
+    x=assess(title,text)
+    bachelor = re.search(r"\b(?:bachelor(?:['’]s)?|undergraduate)\b",text,re.I)
+    member = re.search(r"CIVIS (?:member )?universit|CIVIS students",text,re.I)
+    physical = re.search(r"physical (?:mobility|component)|face.to.face|on.site|in.person",text,re.I)
+    relevant = x["subject_score"] >= 15 and not re.search(r"\b(?:medicine|biochemistry|neuroscience|molecular biology|clinical|engineering)\b",title,re.I)
+    if not (bachelor and member and physical and relevant) or x["blocked"] or x["local_or_online"]:
+        return x
+    # General eligibility does not override a restricted discipline or enrolment prerequisite.
+    if re.search(r"(?:only|must|required).{0,80}(?:master|phd|doctorat)|(?:master|phd|doctorat).{0,35}(?:only|required)",text,re.I):
+        return x
+    x.update(audience_hint="undergraduate",greece_hint=True,mobility_hint=True,
+             student_score=60+x["subject_score"]+(25 if x["funding_signal"] else 0),category_hint="exchange")
+    return x
+
+def assess_eurodesk(title,text):
+    """Only explicit youth/student access, EU eligibility and travel evidence."""
+    x=assess(title,text)
+    if x["blocked"] or x["local_or_online"]: return x
+    young=re.search(r"\b(?:young people|young adults|university students?|undergraduate|aged 18)\b",text,re.I)
+    eu=re.search(r"\b(?:citizens?|residents?|nationals?) of (?:an? |the )?(?:EU|European Union)|(?:EU|European Union) (?:citizens?|residents?|nationals?)|(?:from|in) (?:the )?EU member states|(?:from|in) Greece\b",text,re.I)
+    restricted=re.search(r"\b(?:graduates only|university degree required|must have graduated|postgraduate only|professional experience required)\b",text,re.I)
+    if young and eu and not restricted and x["mobility_hint"]:
+        x.update(audience_hint="undergraduate",greece_hint=True,student_score=60+x["subject_score"]+(25 if x["funding_signal"] else 0))
+    return x

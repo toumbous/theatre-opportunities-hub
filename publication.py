@@ -6,7 +6,8 @@ from urllib.parse import urlsplit
 TRUSTED = {
     "CIVIS ΕΚΠΑ": ("www.interel.uoa.gr", r"/anakoinoseis_kai_ekdiloseis/proboli_anakoinosis/[^/]+/?"),
     "ForesTEEN": ("teentheatrenetwork.eu", r"/en/post/[^/]+/\d+/?"),
-    "Eurodesk": ("programmes.eurodesk.eu", r"/(?:programme|programmes|opportunity|opportunities)/[^/]+/?"),
+    "Eurodesk": ("programmes.eurodesk.eu", r"/(?:[a-z]{2}/)?programme/\d+(?:/[a-z]{2})?/?"),
+    "CIVIS Agora": ("civis-agora.widening.eu", r"/offering/\d+/\d+/?"),
     "European Youth Portal": ("youth.europa.eu", r"/solidarity/opportunity/\d+(?:_en)?/?"),
     "Hellenic Youth Participation": ("hellenicyouthparticipation.com", r"/opportunity\.php"),
     "On the Move": ("on-the-move.org", r"/news/[^/]+/?"),
@@ -27,7 +28,7 @@ def shortlist(rows, approved, today=None, now=None):
             u = urlsplit(url)
             if u.scheme != "https" or u.netloc != host or not re.fullmatch(path, u.path) or u.fragment or (not re.fullmatch(r"Opportunity_id=\d+", u.query) if x["source"] == "Hellenic Youth Participation" else bool(u.query)):
                 continue
-            if url.rstrip("/") in known or EXCLUDED.search(title):
+            if url.rstrip("/") in known or EXCLUDED.search(title) or re.fullmatch(r"(?:Eurodesk|CIVIS Agora|European Youth Portal) opportunity [\d-]+",title):
                 continue
             if x.get("detail_status") != "ok" or x.get("deadline_status") != "current_hint" or x.get("student_score", 0) < 55 or x.get("student_rule_version") != 3:
                 continue
