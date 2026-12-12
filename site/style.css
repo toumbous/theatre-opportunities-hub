@@ -17,7 +17,7 @@
 *{box-sizing:border-box}
 body{margin:0}
 main{max-width:1100px;margin:auto;padding:clamp(16px,3vw,36px)}
-header{position:relative;background:var(--paper);border:1px solid var(--line);border-left:5px solid var(--primary);border-radius:var(--radius);padding:clamp(22px,4vw,40px);overflow:hidden}
+header{position:relative;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:clamp(22px,4vw,40px);overflow:hidden}
 header p{max-width:76ch;margin:.5rem 0 0}
 header .eyebrow{color:var(--primary);margin:0 0 .65rem}
 h1,h2,h3{color:var(--primary);font-weight:650;line-height:1.28;overflow-wrap:anywhere}
@@ -32,7 +32,7 @@ input,select{width:100%;min-width:0;padding:10px 12px;border:1px solid #c8bfb5;b
 #status,#discovery-status{font-size:.9rem;color:var(--muted);margin:12px 0}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:16px}
 .card,.sources{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:clamp(16px,2.5vw,24px)}
-.card{display:flex;flex-direction:column;border-top:3px solid var(--primary);box-shadow:0 3px 12px rgba(62,42,30,.045);transition:border-color .18s ease,box-shadow .18s ease}
+.card{display:flex;flex-direction:column;box-shadow:0 3px 12px rgba(62,42,30,.045);transition:border-color .18s ease,box-shadow .18s ease}
 .card:hover{border-color:#b99b91;box-shadow:0 5px 16px rgba(62,42,30,.08)}
 .card h2{font-size:1.2rem;margin:.35rem 0 .7rem}
 .card p{margin:.4em 0;overflow-wrap:anywhere}
@@ -42,7 +42,7 @@ input,select{width:100%;min-width:0;padding:10px 12px;border:1px solid #c8bfb5;b
 .card>a:hover{background:var(--primary-hover);color:white}
 .sources{margin:24px 0}
 .sources>p{margin:.5rem 0 1rem}
-#discovery-results .card{background:var(--soft);border-top-color:#a19788}
+#discovery-results .card{background:var(--soft)}
 #discovery-results .card>a{color:var(--primary);background:var(--surface);border:1px solid var(--primary)}
 #discovery-results .card>a:hover{background:var(--paper)}
 a{color:var(--primary);font-weight:600;text-decoration-thickness:1px;text-underline-offset:3px}
