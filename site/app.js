@@ -2,13 +2,14 @@
 const categories = {"workshop":"Εργαστήριο","festival":"Φεστιβάλ","volunteering":"Εθελοντισμός","summer-school":"Θερινό σχολείο","conference":"Συνέδριο","exchange":"Ανταλλαγή","residency":"Residency","other":"Άλλο"};
 const funding = {full:"Πλήρης",partial:"Μερική",none:"Χωρίς κάλυψη",unknown:"Δεν διευκρινίζεται"};
 const el = id => document.getElementById(id);
-let rows = [];
+let rows = [], discoveries = [];
+const audienceMatches = x => !el("audience").value || (x.audiences || ["specialist"]).includes(el("audience").value);
 for (const [value,label] of Object.entries(categories)) el("category").add(new Option(label,value));
 const make = (tag,text,cls) => {const node=document.createElement(tag);node.textContent=text;if(cls)node.className=cls;return node;};
 const norm = v => String(v).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
 function render(){
   const q=norm(el("search").value);
-  const items=rows.filter(x => (!el("category").value||x.category===el("category").value)&&(!el("funding").value||x.funding===el("funding").value)&&norm([x.title,x.country,x.summary,x.eligibility].join(" ")).includes(q));
+  const items=rows.filter(x => audienceMatches(x) && (!el("category").value||x.category===el("category").value)&&(!el("funding").value||x.funding===el("funding").value)&&norm([x.title,x.country,x.summary,x.eligibility].join(" ")).includes(q));
   el("results").replaceChildren();
   el("status").textContent=items.length ? items.length+" ενεργές ευκαιρίες" : "Δεν υπάρχουν εγκεκριμένες ευκαιρίες για τα συγκεκριμένα φίλτρα.";
   for(const x of items){
@@ -24,25 +25,33 @@ async function init(){
   const data=await r.json();if(!Array.isArray(data.opportunities))throw Error();
   const today=new Date().toISOString().slice(0,10);
   rows=data.opportunities.filter(x=>x.deadline>=today);
-  ["search","category","funding"].forEach(id=>el(id).addEventListener("input",render));render();
+  render();
  }catch{el("status").textContent="Η ενημέρωση δεν είναι προσωρινά διαθέσιμη. Δες τις πηγές παρακάτω.";}
 }
-init();
 
+function renderDiscovery(){
+  const target=el("discovery-results"), status=el("discovery-status");
+  target.replaceChildren();
+  const q=norm(el("search").value);
+  const candidates=discoveries.filter(x=>audienceMatches(x)&&(!el("category").value||x.category_hint===el("category").value)&&(!el("funding").value||el("funding").value==="unknown")&&norm(x.title+" "+x.source).includes(q));
+  status.textContent=candidates.length?candidates.length+" πιθανές ευκαιρίες":"Δεν υπάρχουν αυτόματες προτάσεις για τα φίλτρα σου.";
+  for(const x of candidates){
+    const u=new URL(x.url);if(u.protocol!=="https:")continue;
+    const card=make("article","","card");
+    card.append(make("p","Πιθανή φοιτητική ευκαιρία · μη επαληθευμένη","eyebrow"),make("h2",x.title),make("p","Πιθανή προθεσμία: "+x.deadline_hint),make("p","Χρηματοδότηση και επιλεξιμότητα: έλεγχος στην πηγή"),make("p","Πηγή: "+x.source,"meta"));
+    const a=make("a","Έλεγχος στην πηγή");a.href=u.href;a.target="_blank";a.rel="noopener noreferrer";card.append(a);target.append(card);
+  }
+}
 async function discovery(){
   const target=el("discovery-results"), status=el("discovery-status");
   if(!target||!status)return;
   try{
     const r=await fetch("./discovery.json",{cache:"no-cache"});if(!r.ok)throw Error();
     const data=await r.json(), now=Date.now(), today=new Date().toISOString().slice(0,10);
-    const candidates=data.opportunities.filter(x=>x.status==="automatic_unverified"&&x.deadline_hint>today&&now-Date.parse(x.checked_at)<=172800000&&Date.parse(x.checked_at)<=now);
-    status.textContent=candidates.length?candidates.length+" πιθανές ευκαιρίες":"Δεν υπάρχουν νέες καταχωρίσεις που περνούν τα φίλτρα.";
-    for(const x of candidates){
-      const u=new URL(x.url);if(u.protocol!=="https:")continue;
-      const card=make("article","","card");
-      card.append(make("p","Αυτόματος εντοπισμός · μη επαληθευμένο","eyebrow"),make("h2",x.title),make("p","Πιθανή προθεσμία: "+x.deadline_hint),make("p","Πηγή: "+x.source,"meta"));
-      const a=make("a","Έλεγχος στην πηγή");a.href=u.href;a.target="_blank";a.rel="noopener noreferrer";card.append(a);target.append(card);
-    }
+    discoveries=data.opportunities.filter(x=>x.status==="automatic_unverified"&&x.deadline_hint>today&&now-Date.parse(x.checked_at)<=172800000&&Date.parse(x.checked_at)<=now);
+    renderDiscovery();
   }catch{status.textContent="Δεν υπάρχουν προσωρινά διαθέσιμα αποτελέσματα αυτόματης αναζήτησης.";}
 }
+["search","category","funding","audience"].forEach(id=>el(id).addEventListener("input",()=>{render();renderDiscovery();}));
+init();
 discovery();
