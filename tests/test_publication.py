@@ -10,7 +10,7 @@ class PublicationTests(unittest.TestCase):
         x = dict(title="International arts workshop", source="SALTO Youth",
                  url="https://www.salto-youth.net/tools/european-training-calendar/training/test.123/",
                  detail_status="ok", deadline_status="current_hint", score=80,
-                 student_score=80, student_rule_version=2, audience_hint="undergraduate",
+                 student_score=80, student_rule_version=3, audience_hint="undergraduate",
                  greece_hint=True, mobility_hint=True, funding_signal=True, subject_score=20,
                  deadline_hint="2027-01-15", deadline_candidates=["2027-01-15"],
                  checked_at=self.now.isoformat(), signals=["students","greece","mobility","arts"],
@@ -40,10 +40,13 @@ class PublicationTests(unittest.TestCase):
     def test_reject_untrusted_or_missing_evidence(self):
         for x in (self.candidate(url="https://example.org/call"),
                   self.candidate(source="IFTR"),
-                  self.candidate(eligibility_hint=[]),
+                  self.candidate(greece_hint=False),
                   self.candidate(audience_hint="organisation"),
                   self.candidate(detail_status="error")):
             self.assertEqual(self.run_gate(x), [])
+
+    def test_general_mobility_allowed(self):
+        self.assertEqual(len(self.run_gate(self.candidate(subject_score=0, topics=["mobility"], student_score=60))),1)
 
     def test_no_duplicate_approved(self):
         x = self.candidate()

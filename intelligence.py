@@ -5,7 +5,7 @@ from html import escape
 
 MONTH = r"Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?"
 DATE = re.compile(r"\b(?:\d{4}-\d{2}-\d{2}|\d{1,2}[/.]\d{1,2}[/.]\d{4}|\d{1,2}(?:st|nd|rd|th)?\s+(?:" + MONTH + r")\.?\s*,?\s*\d{4}|(?:" + MONTH + r")\.?\s+\d{1,2}(?:st|nd|rd|th)?\s*,?\s*\d{4})\b", re.I)
-DEADLINE = re.compile(r"\b(?:application(?:s)?\s+deadline|deadline(?:\s+for\s+(?:applications?|submission[s]?))?|apply\s+(?:by|before|until)|submit\s+by|closing\s+date)\b", re.I)
+DEADLINE = re.compile(r"\b(?:προθεσμία υποβολής αιτήσεων|προθεσμία αιτήσεων|application(?:s)?\s+deadline|deadline(?:\s+for\s+(?:applications?|submission[s]?))?|apply\s+(?:by|before|until)|submit\s+by|closing\s+date)\b", re.I)
 RULES = {
     "theatre": (30, r"\b(?:theat(?:re|er)|dramaturg\w*|playwright\w*|performing arts|performance art|scenograph\w*)\b"),
     "arts": (15, r"\b(?:artis\w*|cultur\w*|museum\w*|dance|film|heritage|digital humanities)\b"),

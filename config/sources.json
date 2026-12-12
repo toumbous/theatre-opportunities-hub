@@ -1,5 +1,13 @@
 [
   {
+    "name": "Hellenic Youth Participation",
+    "url": "https://hellenicyouthparticipation.com/opportunities_world.php",
+    "extra_url": "https://hellenicyouthparticipation.com/",
+    "path_pattern": "^/opportunity\\.php$",
+    "selector": "a[href*='opportunity.php?Opportunity_id=']",
+    "detail_limit": 20
+  },
+  {
     "name": "On the Move",
     "url": "https://on-the-move.org/news/deadlines",
     "path_pattern": "^/news/[^/]+$",
@@ -18,7 +26,7 @@
     "url": "https://iftr.org/news/",
     "path_pattern": "^/[^/]+/?$",
     "title_pattern": "(?i)call for|bursar|scholarship|summer school|workshop|conference|travel grant",
-    "detail_limit": 2
+    "detail_limit": 0
   },
   {
     "name": "European Youth Portal",

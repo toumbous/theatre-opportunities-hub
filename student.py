@@ -1,32 +1,64 @@
-"""Student-first relevance. All automatically extracted fields are hints."""
+"""Student-first multilingual hints, not eligibility certification."""
 import re
 
-BLOCK = re.compile(r"\b(?:valid OID|organisation(?:al)? ID|organization(?:al)? ID|organisations only|organizations only|must be affiliated|must be linked to an organi[sz]ation|professional artists only|PhD (?:required|only)|doctoral candidates only|established professionals only)\b",re.I)
-STUDENT = re.compile(r"\b(?:undergraduate students?|university students?|students? (?:are welcome|may apply|can apply|are eligible)|open to students?|no (?:previous |prior )?experience (?:is )?(?:required|necessary)|young people aged|aged 18.{0,3}30|aged 15.{0,3}25)\b",re.I)
-SPECIAL = re.compile(r"\b(?:professional artists?|established critics?|experienced (?:artists|writers|critics)|portfolio required|artistic practice|researchers?|doctoral|postgraduate|youth workers?|trainers?)\b",re.I)
-GREECE = re.compile(r"\b(?:Greece|Greek residents|EU residents|EU citizens|EU member states|European Union countries)\b",re.I)
-THEATRE = re.compile(r"\b(?:theat(?:re|er)|dramaturg\w*|performance criticism|performing arts|dance criticism|drama education|theatrical|scenograph\w*)\b",re.I)
-ARTS = re.compile(r"\b(?:arts|cultur\w*|dance|museum\w*|heritage|non.formal education|creative workshops)\b",re.I)
-MOBILITY = re.compile(r"\b(?:travel|abroad|in.person|on.site|volunteering teams|international exchange|accommodation|summer school)\b",re.I)
-COVER = re.compile(r"\b(?:fully funded|travel (?:costs|expenses) (?:are |will be )?(?:covered|reimbursed)|travel grant|mobility support|accommodation (?:is |will be )?(?:covered|provided)|scholarship|bursary)\b",re.I)
-NEG = re.compile(r"\b(?:self.funded|no funding|no travel support|travel costs (?:are )?not covered|at (?:your|their) own expense)\b",re.I)
-ONLINE = re.compile(r"\b(?:online.only|fully online|virtual only|webinar)\b",re.I)
-LOCAL = re.compile(r"\b(?:location|venue|host country|activity location)\s*[: ]+\s*(?:[^.;]{0,60},\s*)?Greece\b",re.I)
+BLOCK = re.compile(r"\b(?:valid OID|organisation(?:al)? ID|organization(?:al)? ID|organisations only|organizations only|must be affiliated|must be linked to an organi[sz]ation|professional artists only|PhD (?:required|only)|doctoral candidates only|established professionals only|youth workers only|teachers only)\b",re.I)
+STUDENT = re.compile(r"\b(?:undergraduate students?|university students?|students? (?:are welcome|may apply|can apply|are eligible)|open to students?|no (?:previous |prior )?experience (?:is )?(?:required|necessary)|young people aged|aged 18\s*[–-]\s*30|aged 15\s*[–-]\s*25|youth exchange|18\s*[–-]\s*30\s*ετών|18\s*[–-]\s*25\s*ετών|νέοι ηλικίας|φοιτητ\w*|ανταλλαγή νέων)\b",re.I)
+SPECIAL = re.compile(r"\b(?:portfolio (?:is )?required|professional experience (?:is )?required|professional artists?|established critics?|experienced (?:artists|writers|critics)|doctoral candidates|postgraduate students only|youth workers?|trainers?)\b",re.I)
+GREECE = re.compile(r"\b(?:Greece|Greek residents|EU residents|EU citizens|EU member states|European Union countries|από την Ελλάδα|κάτοικοι Ελλάδας)\b",re.I)
+MOBILITY = re.compile(r"\b(?:travel|abroad|in.person|on.site|volunteering teams|international exchange|accommodation|summer school|youth exchange|εξωτερικό|ταξιδιού|μετακίνησης|διαμονή)\b",re.I)
+COVER = re.compile(r"\b(?:fully funded|travel (?:costs|expenses) (?:are |will be )?(?:covered|reimbursed)|travel grant|mobility support|accommodation (?:is |will be )?(?:covered|provided)|scholarship|bursary|κάλυψη εξόδων ταξιδιού|κάλυψη εξόδων μετακίνησης|καλύπτονται τα έξοδα|δωρεάν διαμονή)\b",re.I)
+NEG = re.compile(r"\b(?:self.funded|no funding|no travel support|travel costs (?:are )?not covered|at (?:your|their) own expense|δεν καλύπτονται|χωρίς χρηματοδότηση)\b",re.I)
+ONLINE = re.compile(r"\b(?:online.only|fully online|virtual only|webinar|αποκλειστικά διαδικτυακά)\b",re.I)
+LOCAL = re.compile(r"\b(?:location|venue|host country|activity location|πού)\s*[:; ]+\s*(?:[^.;\n]{0,60},\s*)?(?:Greece|Ελλάδα)\b",re.I)
+TOPICS = {
+    "theatre":r"theat(?:re|er)|dramaturg|performing arts|performance criticism|θεατρ|δραματουργ",
+    "dance":r"dance|choreograph|movement|χορογρ|χορός|χορού|χορό",
+    "education":r"educat|pedagog|non.formal learning|school|kindergarten|children|παιδαγωγ|εκπαιδ|σχολεί|παιδι",
+    "management":r"cultural management|arts management|festival organisation|event management|creative industries|project management|organis[ei].{0,30}(?:event|festival)|πολιτιστικ.{0,30}διαχείρι|οργάνωση.{0,30}(?:φεστιβάλ|προγραμμάτων)|διαχείριση",
+    "heritage":r"museum|heritage|archive|μουσεί|κληρονομ|αρχεί",
+    "film":r"film|cinema|audiovisual|κινηματογρ|οπτικοακουσ",
+    "digital":r"digital|animation|virtual reality|storytelling|social media|ψηφιακ",
+    "writing":r"creative writing|literature|scriptwriting|κριτικ|λογοτεχν|γραφή",
+    "social":r"inclusion|intercultural|solidarity|community|human rights|συμπερίληψ|διαπολιτισμ|αλληλεγγύ|κοινωνικ",
+    "enterprise":r"entrepreneur|leadership|soft skills|επιχειρημα|ηγεσί|δεξιότη",
+    "arts":r"\barts\b|cultur|creative|πολιτισ|τέχν|δημιουργ",
+}
+def topics(text):
+    return [k for k,p in TOPICS.items() if re.search(p,text,re.I)] or ["mobility"]
 
 def assess(title,text):
-    text = text[:35000]
-    combined = title + "\n" + text
-    blocked = bool(BLOCK.search(combined))
-    student = bool(STUDENT.search(combined))
-    specialist = bool(SPECIAL.search(combined))
-    greek = bool(GREECE.search(text))
-    mobility = bool(MOBILITY.search(combined)) and not ONLINE.search(title) and not LOCAL.search(text)
-    funded = bool(COVER.search(text)) and not NEG.search(text)
-    subject = 20 if THEATRE.search(combined) else 12 if ARTS.search(combined) else 0
-    audience = "organisation" if blocked else "undergraduate" if student and not specialist else "specialist" if specialist else "unknown"
-    score = (30 if audience=="undergraduate" else 0) + (25 if funded else 0) + subject + (15 if greek else 0) + (10 if mobility else 0)
-    if blocked or ONLINE.search(title) or LOCAL.search(text):
-        score = 0
+    text=text[:35000]
+    combined=title+"\n"+text
+    blocked=bool(BLOCK.search(combined))
+    student=bool(STUDENT.search(combined))
+    specialist=bool(SPECIAL.search(combined))
+    greek=bool(GREECE.search(text))
+    mobility=bool(MOBILITY.search(combined)) and not ONLINE.search(title) and not LOCAL.search(text)
+    funded=bool(COVER.search(text)) and not NEG.search(text)
+    tags=topics(combined)
+    subject=15 if any(k in tags for k in ("theatre","dance","education","management","heritage","film","digital","writing","arts")) else 8 if tags!=["mobility"] else 0
+    audience="organisation" if blocked else "undergraduate" if student and not specialist else "specialist" if specialist else "unknown"
+    score=(35 if audience=="undergraduate" else 0)+(25 if funded else 0)+subject+(20 if greek else 0)+(5 if mobility else 0)
+    if blocked or ONLINE.search(title) or LOCAL.search(text): score=0
     return {"student_score":score,"audience_hint":audience,"greece_hint":greek,
             "mobility_hint":bool(mobility),"funding_signal":funded,"subject_score":subject,
-            "student_rule_version":2}
+            "topics":tags,"student_rule_version":3,"blocked":blocked,"local_or_online":bool(ONLINE.search(title) or LOCAL.search(text))}
+
+def assess_hyp(title,text):
+    """Use labelled fields on the Greek sending organisation's own international calls."""
+    x=assess(title,text)
+    age=re.search(r"Ποιοι\s*[:;]\s*(.{0,100}?)(?=Πότε\s*[:;]|Γλώσσα εργασίας|Προθεσμία|$)",text,re.I)
+    location=re.search(r"Πού\s*[:;]\s*(.{2,100}?)(?=Ποιοι\s*[:;]|Πότε\s*[:;]|Γλώσσα εργασίας|Προθεσμία|$)",text,re.I)
+    kind=re.search(r"Τύπος\s*:\s*(.{2,80}?)(?=Πού\s*[:;]|Ποιοι\s*[:;]|$)",text,re.I)
+    if not (age and location and kind): return x
+    label=kind.group(1).strip()
+    if not re.search(r"Solidarity Corps|Youth Exchanges?|ανταλλαγ",label,re.I): return x
+    bounds=re.search(r"(\d{2})\s*[–−-]\s*(\d{2})\s*(?:ετών|χρονών|years|$)",age.group(1),re.I)
+    place=location.group(1).strip()
+    if not bounds or int(bounds.group(1))>25 or int(bounds.group(2))<18 or not 1<=int(bounds.group(1))<=int(bounds.group(2))<=99: return x
+    if re.search(r"Ελλάδα|Greece|Αθήνα|Athens|Θεσσαλονίκη|online|διαδικτυακ",place,re.I) or x["blocked"] or NEG.search(text): return x
+    if not re.search(r"κάλυψη|καλύπτεται|καλύπτονται|διαμονή|διατροφή|reimburs|covered",text,re.I): return x
+    x.update(audience_hint="undergraduate",greece_hint=True,mobility_hint=True,
+             funding_signal=True,local_or_online=False,student_score=85+x["subject_score"],
+             country_hint=place[:100],category_hint="volunteering" if re.search(r"Solidarity",label,re.I) else "exchange")
+    return x

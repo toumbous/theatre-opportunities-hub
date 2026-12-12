@@ -6,7 +6,7 @@ Independent pilot for discovering international mobility opportunities for unive
 
 - Python collects candidate links from configurable public sources, respecting robots.txt and stopping on access errors.
 - Student-first accessibility, funding and subject relevance ranking and bounded detail-page extraction; no paid AI or external API calls.
-- Daily GitHub Actions collection produces a review artifact. A strict shortlist of fresh links from SALTO, On the Move and the European Youth Portal is automatically published in a separate discovery feed, clearly labeled unverified. Only manually approved records enter opportunities.json.
+- Daily GitHub Actions collection produces a review artifact. A strict shortlist of fresh links from SALTO, On the Move, Hellenic Youth Participation and the European Youth Portal is automatically published in a separate discovery feed, clearly labeled unverified. Only manually approved records enter opportunities.json.
 - Human-approved data in `data/approved.json` is validated, deduplicated and filtered by deadline.
 - GitHub Pages serves the Greek frontend and `opportunities.json`.
 
@@ -57,3 +57,6 @@ Open http://localhost:8000. See docs/CMS.md for CMS integration.
 ## Limitations
 
 This is an initial implementation, not a validated production scraper. Discovery extracts links; detail extraction checks a bounded, source-specific number of candidates per run, prioritizing youth sources and rotating the remainder. Deadline, funding, eligibility and location are unverified hints, not confirmed facts. Conflicting deadlines remain ambiguous. The review report remains an artifact; discovery.json contains only selected links and explicitly tentative deadlines. Entries expire after two days without a fresh check and are never promoted to verified records by a score alone. The approved dataset contains source-checked calls with explicit audience tags. The default frontend audience is undergraduate. Automated scores and audience tags remain hints, not proof of eligibility. Organisation-only calls, including OID requirements, are excluded from the student shortlist. CIVIS Agora and Eurodesk are linked from the frontend but are not yet automated collectors. Manual approval is required; collection artifacts do not accumulate across runs. Verify source terms, selectors, GitHub Pages deployment, and university CMS policies before institutional deployment.
+
+## Broad student mobility (v0.7)
+Topic tags cover theatre, dance, education, cultural management, heritage, film, digital arts, writing, social action and general mobility. Topic is a ranking signal, not a mandatory publication gate. Greek HYP calls preserve Opportunity_id and use labelled age, location, programme and deadline fields. Funding and eligibility are still tentative for automatic discoveries. No paid services.

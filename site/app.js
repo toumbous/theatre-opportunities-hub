@@ -3,13 +3,16 @@ const categories = {"workshop":"Εργαστήριο","festival":"Φεστιβά
 const funding = {full:"Πλήρης",partial:"Μερική",none:"Χωρίς κάλυψη",unknown:"Δεν διευκρινίζεται"};
 const el = id => document.getElementById(id);
 let rows = [], discoveries = [];
+const topics={theatre:"Θέατρο",dance:"Χορός",education:"Παιδαγωγική",management:"Πολιτιστική διαχείριση",heritage:"Πολιτιστική κληρονομιά",film:"Κινηματογράφος",digital:"Ψηφιακές τέχνες και μέσα",writing:"Γραφή και κριτική",social:"Κοινωνικές δράσεις",enterprise:"Επιχειρηματικότητα και δεξιότητες",arts:"Τέχνες και πολιτισμός",mobility:"Γενική κινητικότητα"};
+for(const [v,l] of Object.entries(topics))el("topic").add(new Option(l,v));
+const topicMatches=x=>!el("topic").value||(x.topics||[]).includes(el("topic").value);
 const audienceMatches = x => !el("audience").value || (x.audiences || ["specialist"]).includes(el("audience").value);
 for (const [value,label] of Object.entries(categories)) el("category").add(new Option(label,value));
 const make = (tag,text,cls) => {const node=document.createElement(tag);node.textContent=text;if(cls)node.className=cls;return node;};
 const norm = v => String(v).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
 function render(){
   const q=norm(el("search").value);
-  const items=rows.filter(x => audienceMatches(x) && (!el("category").value||x.category===el("category").value)&&(!el("funding").value||x.funding===el("funding").value)&&norm([x.title,x.country,x.summary,x.eligibility].join(" ")).includes(q));
+  const items=rows.filter(x => audienceMatches(x) && topicMatches(x) && (!el("category").value||x.category===el("category").value)&&(!el("funding").value||x.funding===el("funding").value)&&norm([x.title,x.country,x.summary,x.eligibility,...(x.topics||[]).map(t=>topics[t])].join(" ")).includes(q));
   el("results").replaceChildren();
   el("status").textContent=items.length ? items.length+" ενεργές ευκαιρίες" : "Δεν υπάρχουν εγκεκριμένες ευκαιρίες για τα συγκεκριμένα φίλτρα.";
   for(const x of items){
@@ -33,12 +36,12 @@ function renderDiscovery(){
   const target=el("discovery-results"), status=el("discovery-status");
   target.replaceChildren();
   const q=norm(el("search").value);
-  const candidates=discoveries.filter(x=>audienceMatches(x)&&(!el("category").value||x.category_hint===el("category").value)&&(!el("funding").value||el("funding").value==="unknown")&&norm(x.title+" "+x.source).includes(q));
+  const candidates=discoveries.filter(x=>audienceMatches(x)&&topicMatches(x)&&(!el("category").value||x.category_hint===el("category").value)&&(!el("funding").value||el("funding").value==="unknown")&&norm([x.title,x.source,x.country_hint,...(x.topics||[]).map(t=>topics[t])].join(" ")).includes(q));
   status.textContent=candidates.length?candidates.length+" πιθανές ευκαιρίες":"Δεν υπάρχουν αυτόματες προτάσεις για τα φίλτρα σου.";
   for(const x of candidates){
     const u=new URL(x.url);if(u.protocol!=="https:")continue;
     const card=make("article","","card");
-    card.append(make("p","Πιθανή φοιτητική ευκαιρία · μη επαληθευμένη","eyebrow"),make("h2",x.title),make("p","Πιθανή προθεσμία: "+x.deadline_hint),make("p","Χρηματοδότηση και επιλεξιμότητα: έλεγχος στην πηγή"),make("p","Πηγή: "+x.source,"meta"));
+    card.append(make("p","Πιθανή φοιτητική ευκαιρία · μη επαληθευμένη","eyebrow"),make("h2",x.title),make("p",(x.country_hint?x.country_hint+" · ":"")+(x.topics||[]).map(t=>topics[t]||t).join(", ")),make("p","Πιθανή προθεσμία: "+x.deadline_hint),make("p","Χρηματοδότηση και επιλεξιμότητα: έλεγχος στην πηγή"),make("p","Πηγή: "+x.source,"meta"));
     const a=make("a","Έλεγχος στην πηγή");a.href=u.href;a.target="_blank";a.rel="noopener noreferrer";card.append(a);target.append(card);
   }
 }
@@ -52,6 +55,6 @@ async function discovery(){
     renderDiscovery();
   }catch{status.textContent="Δεν υπάρχουν προσωρινά διαθέσιμα αποτελέσματα αυτόματης αναζήτησης.";}
 }
-["search","category","funding","audience"].forEach(id=>el(id).addEventListener("input",()=>{render();renderDiscovery();}));
+["search","category","funding","audience","topic"].forEach(id=>el(id).addEventListener("input",()=>{render();renderDiscovery();}));
 init();
 discovery();

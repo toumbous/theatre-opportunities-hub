@@ -14,7 +14,11 @@
       "artist",
       "specialist"
     ],
-    "student_score": 45
+    "student_score": 45,
+    "topics": [
+      "arts",
+      "theatre"
+    ]
   },
   {
     "title": "ForesTEEN Academy 2027",
@@ -31,7 +35,12 @@
       "undergraduate",
       "postgraduate"
     ],
-    "student_score": 85
+    "student_score": 85,
+    "topics": [
+      "theatre",
+      "arts",
+      "social"
+    ]
   },
   {
     "title": "Gibanica – Dance Criticism Workshop",
@@ -50,6 +59,11 @@
       "researcher",
       "artist"
     ],
-    "student_score": 80
+    "student_score": 80,
+    "topics": [
+      "dance",
+      "writing",
+      "theatre"
+    ]
   }
 ]

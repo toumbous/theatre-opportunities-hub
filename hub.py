@@ -6,14 +6,14 @@ import re
 import time
 from datetime import date, datetime, timezone
 from pathlib import Path
-from urllib.parse import urljoin, urlsplit, urlunsplit
+from urllib.parse import urljoin, urlsplit, urlunsplit, parse_qs
 from urllib.robotparser import RobotFileParser
 
 import requests
 from bs4 import BeautifulSoup
 from intelligence import analyze, review_html
 from publication import shortlist
-from student import assess
+from student import assess, assess_hyp, topics
 
 ROOT = Path(__file__).resolve().parent
 UA = "UniversityMobilityHub/0.1"
@@ -38,7 +38,14 @@ def clean_url(value):
     p = urlsplit(value)
     if p.scheme != "https" or not p.hostname or p.username or p.password:
         raise ValueError("Expected public HTTPS URL")
-    return urlunsplit((p.scheme, p.netloc, p.path, "", ""))
+    # HYP opportunity IDs are part of the resource identity, not tracking.
+    query = ""
+    if p.hostname == "hellenicyouthparticipation.com" and p.path == "/opportunity.php":
+        ids = parse_qs(p.query).get("Opportunity_id", [])
+        if len(ids) != 1 or not re.fullmatch(r"\d+", ids[0]):
+            raise ValueError("Invalid opportunity ID")
+        query = "Opportunity_id=" + ids[0]
+    return urlunsplit((p.scheme, p.netloc, p.path, query, ""))
 
 
 def identifier(url):
@@ -90,7 +97,10 @@ def discover(source):
                       "relevance_hint": bool(TERMS.search(title)), "status": "pending_review"}
     if not found:
         raise RuntimeError("No matching links; check access or selector")
-    return list(found.values())[:60]
+    values = list(found.values())
+    if source.get("name") == "Hellenic Youth Participation":
+        values.sort(key=lambda x: int(parse_qs(urlsplit(x["url"]).query)["Opportunity_id"][0]), reverse=True)
+    return values[:60]
 
 
 
@@ -105,6 +115,8 @@ def enrich(item):
         if soup.title and "just a moment" in soup.title.get_text().lower():
             raise RuntimeError("Access challenge")
         main = soup.select_one("main, [role=main], article, #content")
+        if item["source"] == "Hellenic Youth Participation":
+            main = soup.body
         if main is None:
             raise RuntimeError("Missing detail content")
         for node in main.select("script, style, nav, footer, header, aside"):
@@ -113,7 +125,13 @@ def enrich(item):
         if len(text) < 100:
             raise RuntimeError("Insufficient detail text")
         item.update(analyze(item["title"], text))
-        item.update(assess(item["title"], text))
+        if item["source"] == "Hellenic Youth Participation":
+            heading = main.find("h1")
+            if heading and heading.get_text(strip=True):
+                item["title"] = heading.get_text(" ", strip=True)[:250]
+            item.update(assess_hyp(item["title"], text))
+        else:
+            item.update(assess(item["title"], text))
         item["detail_status"] = "ok"
         item["checked_at"] = datetime.now(timezone.utc).isoformat()
     except (requests.RequestException, RuntimeError, ValueError) as exc:
@@ -129,6 +147,12 @@ def collect():
     for source in sources:
         try:
             rows = discover(source)
+            if source.get("extra_url"):
+                try:
+                    extra = discover(dict(source, url=source["extra_url"]))
+                    rows = list({x["id"]:x for x in rows + extra}.values())
+                except (requests.RequestException, RuntimeError, ValueError):
+                    pass
             report.append({"source": source["name"], "count": len(rows), "status": "ok"})
             for item in rows:
                 if item["id"] not in known:
@@ -143,6 +167,8 @@ def collect():
         old = bool(years and max(years) < date.today().year)
         organisation = bool(re.search(r"residency hosts|call for organisations|call for organizations|chapter proposals|job vacancy", title, re.I))
         student = bool(re.search(r"student|youth|young|teen|summer school|volunteer|exchange|criticism", title, re.I))
+        if item["source"] == "Hellenic Youth Participation":
+            return (False, False, False, False, -int(parse_qs(urlsplit(item["url"]).query)["Opportunity_id"][0]))
         return (old, organisation, not student, not item["relevance_hint"], -max(years, default=date.today().year))
     rows = sorted(found.values(), key=priority)
     # Bound network requests and prioritize likely relevant candidates across sources.
@@ -150,6 +176,8 @@ def collect():
     for source in sources:
         pool = [x for x in rows if x["source"] == source["name"]]
         limit = source.get("detail_limit", 8)
+        if limit <= 0:
+            continue
         top = limit // 2
         selected.extend(pool[:top])
         tail = pool[top:]
@@ -162,7 +190,7 @@ def collect():
     rows.sort(key=lambda x: (x.get("deadline_status") == "past",
                               x.get("detail_status") != "ok",
                               -x.get("student_score", 0), not x["relevance_hint"], x["title"].lower()))
-    report.append({"detail_checked": len(selected), "detail_ok": sum(x.get("detail_status") == "ok" for x in selected)})
+    report.append({"detail_checked": len(selected), "detail_ok": sum(x.get("detail_status") == "ok" for x in selected), "public_discovery_count": len(shortlist(rows, load("data/approved.json")))})
     write("review/candidates.json", rows)
     (ROOT / "review" / "index.html").write_text(review_html(rows, report), encoding="utf-8")
     write("review/report.json", report)
@@ -192,7 +220,7 @@ def active(records, today=None):
             audiences = item.get("audiences", ["specialist"])
             if not isinstance(audiences, list) or not audiences or not set(audiences) <= {"undergraduate", "postgraduate", "researcher", "artist", "specialist"}:
                 raise ValueError("Invalid audience")
-            result.append({**{k: item[k] for k in required}, "id": uid, "audiences": audiences, "student_score": item.get("student_score", 0)})
+            result.append({**{k: item[k] for k in required}, "id": uid, "audiences": audiences, "student_score": item.get("student_score", 0), "topics": item.get("topics", topics(item["title"]+" "+item["summary"]))})
     return sorted(result, key=lambda x: (-x["student_score"], x["deadline"]))
 
 
