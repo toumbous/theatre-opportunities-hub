@@ -85,7 +85,7 @@ def review_html(rows, report):
         details = "".join("<p><b>"+e(k)+":</b> "+e(" | ".join(item.get(k,[])))+"</p>"
                           for k in ("deadline_evidence","funding_hint","eligibility_hint","location_hint") if item.get(k))
         sections.append('<article><h2><a href="'+e(item["url"])+'">'+e(item["title"])+'</a></h2><p>'
-                        +e(item["source"])+" · Score "+e(item.get("score","—"))+" · Deadline "
+                        +e(item["source"])+" · Student score "+e(item.get("student_score","—"))+" · Audience "+e(item.get("audience_hint","unknown"))+" · Deadline "
                         +e(item.get("deadline_hint") or "unknown")+" · "+e(item.get("deadline_status","unknown"))
                         +" · "+e(item.get("detail_status","not_checked"))+"</p>"+details+"</article>")
     return '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Opportunity review</title><style>body{font:16px/1.5 system-ui;max-width:950px;margin:2rem auto;padding:1rem;background:#f4f6fa}article{background:white;border:1px solid #ddd;padding:1rem;margin:1rem 0;border-radius:10px}h2{font-size:1.15rem}a{color:#245e91}</style><h1>Opportunity review</h1><p>Unverified hints only. Check original calls before approving.</p><p>'+e(report)+'</p>'+''.join(sections)+'</html>'
