@@ -10,7 +10,7 @@ SECONDARY={"Swipe Europe","Γραφείο Διασύνδεσης ΔΠΘ","On the
 # Explicitly supported public opportunity paths, never generic homepages or forms.
 PRIMARY_PATHS={
     "youth.europa.eu":r"/solidarity/opportunity/\d+(?:_[a-z]{2})?/?",
-    "u-grow.gr":r"/(?:el/)?(?:new-youth-exchange|sending-|new-volunteering)[^/]* /?".replace(" ",""),
+    "u-grow.gr":r"/(?:el/)?(?:new-youth-exchange|sending-|new-volunteering)[^/]*/?",
     "youineurope.gr":r"/(?:new-volunteering|new-youth-exchange)[^/]+/?",
     "www.icye.dk":r"/en/\d{4}/esc-[^/]+/?",
     "www.usbngo.gr":r"/youth-move/[^/]+/?",
@@ -33,7 +33,8 @@ def primary_url(value):
         p=urlsplit(value)
         if p.hostname not in PRIMARY_PATHS or p.query or not re.fullmatch(PRIMARY_PATHS[p.hostname],p.path):
             return None
-        return canonical(value)
+        canonical(value)  # validate scheme, credentials and port
+        return urlunsplit(("https",p.hostname,p.path,"",""))
     except (ValueError,TypeError):
         return None
 
@@ -110,6 +111,7 @@ def crosscheck_rows(rows, session, allowed, aliases=None, limit=12):
         targets=[]
         for url in [*row.get("original_links",[]),*aliases.get(row["url"],[])]:
             if primary_url(url) and url not in targets:targets.append(url)
+        row["original_links"]=targets[:3]
         observations=[]
         for url in targets[:3]:
             if url not in cache and len(cache)<limit:

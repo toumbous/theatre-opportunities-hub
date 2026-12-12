@@ -34,7 +34,7 @@ class CrosscheckTests(unittest.TestCase):
         self.assertEqual(shortlist([secondary,primary],[],date(2026,12,12),self.now),[])
     def test_links_are_allowlisted(self):
         soup=BeautifulSoup('<main><a href="https://u-grow.gr/el/new-youth-exchange-8/">Call</a><a href="https://evil.example/thing">Bad</a><a href="https://u-grow.gr/">Home</a></main>',"html.parser")
-        self.assertEqual(original_links(soup,"https://euraxess.duth.gr/"),[self.original])
+        self.assertEqual(original_links(soup,"https://euraxess.duth.gr/"),[self.original+"/"])
         self.assertIsNone(primary_url("https://u-grow.gr:444/el/new-youth-exchange-8/"))
     def test_roles_do_not_merge(self):
         a=dict(self.secondary,source="European Youth Portal",title="Teacher",url="https://youth.europa.eu/solidarity/opportunity/123_en")
