@@ -9,6 +9,47 @@
     "eligibility": "Άτομα 18+ με νόμιμη διαμονή σε χώρα Creative Europe και ενεργή καλλιτεχνική ή πολιτιστική δραστηριότητα. Αφορά φοιτητές που πληρούν αυτές τις προϋποθέσεις· η φοιτητική ιδιότητα μόνη της δεν αρκεί.",
     "summary": "Επιχορήγηση διεθνούς καλλιτεχνικού έργου, με ημερήσια και ταξιδιωτική αποζημίωση. Περιλαμβάνει τις παραστατικές τέχνες. Οι αιτήσεις αξιολογούνται σε μηνιαίους κύκλους έως την τελική προθεσμία. Η κάλυψη όλων των πραγματικών εξόδων δεν είναι εγγυημένη.",
     "deadline": "2027-04-30",
-    "verified_on": "2026-12-11"
+    "verified_on": "2026-12-11",
+    "audiences": [
+      "artist",
+      "specialist"
+    ],
+    "student_score": 45
+  },
+  {
+    "title": "ForesTEEN Academy 2027",
+    "url": "https://on-the-move.org/news/segni-dinfanzia-associazione-artistica-e-culturale-foresteen-academy-2027-italy",
+    "source": "On the Move / SEGNI Festival",
+    "country": "Ιταλία",
+    "category": "workshop",
+    "funding": "partial",
+    "eligibility": "Νέοι 15–25 ετών και άτομα που δραστηριοποιούνται στον πολιτισμό. Επιβεβαίωση των όρων ανά κατηγορία συμμετοχής στον διοργανωτή.",
+    "summary": "Συνάντηση για νέους και παραστατικές τέχνες. Η κάλυψη μετακίνησης είναι μερική και εξαρτάται από την κατηγορία συμμετοχής και την προέλευση. Επιβεβαίωσε τις ακριβείς ημερομηνίες της διοργάνωσης, καθώς οι πηγές διαφέρουν.",
+    "deadline": "2027-02-22",
+    "verified_on": "2026-12-12",
+    "audiences": [
+      "undergraduate",
+      "postgraduate"
+    ],
+    "student_score": 85
+  },
+  {
+    "title": "Gibanica – Dance Criticism Workshop",
+    "url": "https://www.gibanica.info/en/open-call-dance-criticism-workshop/",
+    "source": "Gibanica",
+    "country": "Σλοβενία",
+    "category": "workshop",
+    "funding": "partial",
+    "eligibility": "Κριτικοί, συγγραφείς, καλλιτέχνες, ερευνητές και άλλοι που θέλουν να αναπτύξουν τη γραφή και την κριτική σκέψη για χορό και performance. Η επιλογή δεν είναι εγγυημένη.",
+    "summary": "Εργαστήριο κριτικής παραστάσεων στη Λιουμπλιάνα, 21–25 Απριλίου 2027. Δωρεάν συμμετοχή. Έως 400 € για μετακίνηση και διαμονή για έως πέντε επιλεγμένους συμμετέχοντες από τη ΝΑ Ευρώπη, συμπεριλαμβανομένης της Ελλάδας.",
+    "deadline": "2026-12-30",
+    "verified_on": "2026-12-12",
+    "audiences": [
+      "undergraduate",
+      "postgraduate",
+      "researcher",
+      "artist"
+    ],
+    "student_score": 80
   }
 ]
