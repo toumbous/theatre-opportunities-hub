@@ -60,3 +60,6 @@ This is an initial implementation, not a validated production scraper. Discovery
 
 ## Broad student mobility (v0.7)
 Topic tags cover theatre, dance, education, cultural management, heritage, film, digital arts, writing, social action and general mobility. Topic is a ranking signal, not a mandatory publication gate. Greek HYP calls preserve Opportunity_id and use labelled age, location, programme and deadline fields. Funding and eligibility are still tentative for automatic discoveries. No paid services.
+
+## Additional collectors
+CIVIS student calls are monitored through official NKUA announcements, with an explicit future deadline; past BIP cycles are not republished. ForesTEEN open-call links are checked individually. ESC and Eurodesk have bounded browser rendering when public HTML lacks links. Browser collection only follows exposed public links; no private API or access challenge bypass. If a catalogue has no stable exposed links, the report records the failure rather than inventing records. Chromium runs on standard free GitHub-hosted runners.

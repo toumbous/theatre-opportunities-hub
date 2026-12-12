@@ -76,11 +76,17 @@ def discover(source):
     soup = BeautifulSoup(response.content, "html.parser", from_encoding="utf-8")
     if "just a moment" in soup.title.get_text().lower() if soup.title else False:
         raise RuntimeError("Access challenge; not bypassing")
+    selector = source.get("selector", "main a[href], article a[href], #content a[href], [role=main] a[href]")
+    base_url = response.url
+    if source.get("browser") and not soup.select(selector):
+        from browser_discovery import render
+        markup, base_url = render(response.url, selector, allowed, UA)
+        soup = BeautifulSoup(markup, "html.parser")
     found = {}
-    for a in soup.select(source.get("selector", "main a[href], article a[href], #content a[href], [role=main] a[href]")):
-        title = " ".join(a.stripped_strings)
+    for a in soup.select(selector):
+        title = " ".join(a.stripped_strings) or a.get("aria-label", "") or a.get("title", "")
         try:
-            link = clean_url(urljoin(response.url, a["href"]))
+            link = clean_url(urljoin(base_url, a["href"]))
         except ValueError:
             continue
         p = urlsplit(link)
@@ -89,7 +95,10 @@ def discover(source):
         if not re.search(source["path_pattern"], p.path) or p.path.rstrip("/") in source.get("exclude", []):
             continue
         if not 15 <= len(title) <= 250:
-            continue
+            if source["name"] == "European Youth Portal":
+                title = "European Solidarity Corps opportunity " + re.search(r"\d+", p.path).group()
+            else:
+                continue
         if source.get("title_pattern") and not re.search(source["title_pattern"], title):
             continue
         key = identifier(link)
@@ -115,6 +124,8 @@ def enrich(item):
         if soup.title and "just a moment" in soup.title.get_text().lower():
             raise RuntimeError("Access challenge")
         main = soup.select_one("main, [role=main], article, #content")
+        if item["source"] in ("Hellenic Youth Participation", "European Youth Portal", "CIVIS ΕΚΠΑ", "ForesTEEN", "Eurodesk") and main is None:
+            main = soup.body
         if item["source"] == "Hellenic Youth Participation":
             main = soup.body
         if main is None:
@@ -124,12 +135,22 @@ def enrich(item):
         text = main.get_text(" ", strip=True)
         if len(text) < 100:
             raise RuntimeError("Insufficient detail text")
+        if item["source"] == "European Youth Portal":
+            heading = main.find("h1")
+            if heading and "opportunity detail" not in heading.get_text(strip=True).lower():
+                item["title"] = heading.get_text(" ", strip=True)[:250]
         item.update(analyze(item["title"], text))
         if item["source"] == "Hellenic Youth Participation":
             heading = main.find("h1")
             if heading and heading.get_text(strip=True):
                 item["title"] = heading.get_text(" ", strip=True)[:250]
             item.update(assess_hyp(item["title"], text))
+        elif item["source"] == "European Youth Portal":
+            from student import assess_esc
+            item.update(assess_esc(item["title"], text))
+        elif item["source"] == "CIVIS ΕΚΠΑ":
+            from student import assess_civis
+            item.update(assess_civis(item["title"], text))
         else:
             item.update(assess(item["title"], text))
         item["detail_status"] = "ok"
@@ -157,7 +178,7 @@ def collect():
             for item in rows:
                 if item["id"] not in known:
                     found[item["id"]] = item
-        except (requests.RequestException, RuntimeError, ValueError) as e:
+        except (requests.RequestException, RuntimeError, ValueError, ImportError) as e:
             report.append({"source": source["name"], "status": "error", "reason": str(e)[:250]})
         time.sleep(2)
     # Prefer new calls over old announcements and organisation-only calls.

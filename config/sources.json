@@ -33,7 +33,9 @@
     "url": "https://youth.europa.eu/go-abroad/volunteering/opportunities",
     "path_pattern": "^/solidarity/opportunity/\\d+(?:_en)?/?$",
     "selector": "a[href*='/solidarity/opportunity/']",
-    "detail_limit": 12
+    "detail_limit": 10,
+    "browser": true,
+    "extra_url": "https://youth.europa.eu/solidarity/young-people/about_en"
   },
   {
     "name": "SALTO Youth",
@@ -44,10 +46,34 @@
   },
   {
     "name": "Culture Moves Europe",
-    "url": "https://culture.ec.europa.eu/culture-moves-europe",
+    "url": "https://culture.ec.europa.eu/culture-moves-europe/funding/calls",
     "path_pattern": "^/culture-moves-europe/(?:funding/calls/|whats-new/news/|call-for-)[^/]+/?$",
     "title_pattern": "(?i)individual mobility|call for",
     "selector": "a[href*='/culture-moves-europe/']",
     "detail_limit": 2
+  },
+  {
+    "name": "CIVIS ΕΚΠΑ",
+    "url": "https://www.interel.uoa.gr/erasmus/anakoinoseis/",
+    "path_pattern": "^/anakoinoseis_kai_ekdiloseis/proboli_anakoinosis/[^/]+/?$",
+    "selector": "a[href*='proboli_anakoinosis/']",
+    "title_pattern": "(?i)CIVIS|BIPs|ΜΙΚΤΗΣ ΚΙΝΗΤΙΚΟΤΗΤΑΣ",
+    "detail_limit": 6
+  },
+  {
+    "name": "ForesTEEN",
+    "url": "https://teentheatrenetwork.eu/en/",
+    "path_pattern": "^/en/post/[^/]+/\\d+/?$",
+    "selector": "a[href*='/en/post/']",
+    "title_pattern": "(?i)open call|opportunities|academy|apply",
+    "detail_limit": 6
+  },
+  {
+    "name": "Eurodesk",
+    "url": "https://programmes.eurodesk.eu/en?search-by=on&targets%5BYoung+People%5D=Young+People",
+    "path_pattern": "^/(?:programme|programmes|opportunity|opportunities)/[^/]+/?$",
+    "selector": "a[href*='/programme/'],a[href*='/programmes/'],a[href*='/opportunity/'],a[href*='/opportunities/']",
+    "browser": true,
+    "detail_limit": 6
   }
 ]

@@ -4,6 +4,9 @@ from datetime import date, datetime, timedelta, timezone
 from urllib.parse import urlsplit
 
 TRUSTED = {
+    "CIVIS ΕΚΠΑ": ("www.interel.uoa.gr", r"/anakoinoseis_kai_ekdiloseis/proboli_anakoinosis/[^/]+/?"),
+    "ForesTEEN": ("teentheatrenetwork.eu", r"/en/post/[^/]+/\d+/?"),
+    "Eurodesk": ("programmes.eurodesk.eu", r"/(?:programme|programmes|opportunity|opportunities)/[^/]+/?"),
     "European Youth Portal": ("youth.europa.eu", r"/solidarity/opportunity/\d+(?:_en)?/?"),
     "Hellenic Youth Participation": ("hellenicyouthparticipation.com", r"/opportunity\.php"),
     "On the Move": ("on-the-move.org", r"/news/[^/]+/?"),

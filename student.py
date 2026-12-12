@@ -62,3 +62,29 @@ def assess_hyp(title,text):
              funding_signal=True,local_or_online=False,student_score=85+x["subject_score"],
              country_hint=place[:100],category_hint="volunteering" if re.search(r"Solidarity",label,re.I) else "exchange")
     return x
+
+
+def assess_esc(title,text):
+    x=assess(title,text)
+    countries=re.search(r"(?:looking for participants from|participants from|eligible countries)\s*:?\s*(.{0,1600}?)(?=activity topics|activity dates|deadline|activity type|$)",text,re.I)
+    location=re.search(r"activity location\s*:?\s*(.{2,160}?)(?=activity type|looking for participants|activity topics|activity dates|deadline|$)",text,re.I)
+    if not countries or not location or not re.search(r"\bGreece\b",countries.group(1),re.I): return x
+    place=location.group(1).strip()
+    if re.search(r"\bGreece\b|Ελλάδα",place,re.I) or x["blocked"]: return x
+    if not re.search(r"individual volunteering|volunteering teams|volunteering team",text,re.I): return x
+    if re.search(r"humanitarian aid volunteering",text,re.I): return x
+    x.update(audience_hint="undergraduate",greece_hint=True,mobility_hint=True,
+             local_or_online=False,country_hint=place[:100],category_hint="volunteering",
+             student_score=60+x["subject_score"]+(25 if x["funding_signal"] else 0))
+    return x
+
+def assess_civis(title,text):
+    x=assess(title,text)
+    if not re.search(r"\bBIPs?\b|Blended Intensive Programmes",title,re.I): return x
+    if not re.search(r"φοιτητ|φοιτήτ",text,re.I) or not re.search(r"Ε\.?Κ\.?Π\.?Α|Πανεπιστήμιο Αθηνών",text,re.I): return x
+    if not re.search(r"φυσική κινητικότητα|εξωτερικό",text,re.I) or re.search(r"αποτελέσματα|διδακτορ|προσωπικού|call for proposals",title,re.I): return x
+    if not re.search(r"προθεσμία|έως",text,re.I): return x
+    funded=bool(re.search(r"οικονομική (?:υποστήριξη|ενίσχυση)|επιχορήγηση",text,re.I))
+    x.update(audience_hint="undergraduate",greece_hint=True,mobility_hint=True,blocked=False,
+             local_or_online=False,funding_signal=funded,student_score=60+x["subject_score"]+(25 if funded else 0),category_hint="exchange")
+    return x
