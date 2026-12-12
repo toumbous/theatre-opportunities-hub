@@ -13,7 +13,7 @@ import requests
 from bs4 import BeautifulSoup
 from intelligence import analyze, review_html
 from publication import shortlist
-from student import assess, assess_hyp, topics, assess_agora, assess_eurodesk
+from student import assess, assess_hyp, topics, assess_agora, assess_eurodesk, assess_greek_youth
 
 ROOT = Path(__file__).resolve().parent
 UA = "UniversityMobilityHub/0.1"
@@ -22,6 +22,7 @@ CATEGORIES = {"workshop", "festival", "volunteering", "summer-school", "conferen
 FUNDING = {"full", "partial", "none", "unknown"}
 SESSION = requests.Session()
 SESSION.headers.update({"User-Agent": UA})
+ROBOTS_CACHE = {}
 
 
 def load(path):
@@ -55,14 +56,18 @@ def identifier(url):
 def allowed(url):
     p = urlsplit(url)
     robots = urlunsplit((p.scheme, p.netloc, "/robots.txt", "", ""))
-    r = SESSION.get(robots, timeout=15)
-    if r.status_code == 404:
-        return True
-    if r.status_code != 200:
-        return False
-    parser = RobotFileParser()
-    parser.parse(r.text.splitlines())
-    return parser.can_fetch(UA, url)
+    if robots not in ROBOTS_CACHE:
+        r = SESSION.get(robots, timeout=15)
+        if r.status_code == 404:
+            ROBOTS_CACHE[robots] = True
+        elif r.status_code != 200:
+            ROBOTS_CACHE[robots] = False
+        else:
+            parser = RobotFileParser()
+            parser.parse(r.text.splitlines())
+            ROBOTS_CACHE[robots] = parser
+    policy = ROBOTS_CACHE[robots]
+    return policy if isinstance(policy, bool) else policy.can_fetch(UA, url)
 
 
 def discover(source):
@@ -90,6 +95,8 @@ def discover(source):
     found = {}
     for a in soup.select(selector):
         title = " ".join(a.stripped_strings) or a.get("aria-label", "") or a.get("title", "")
+        if re.fullmatch(r"(?i)(details\s*(?:&\s*apply)?|learn more|περισσότερα|πληροφορίες\s*&\s*αίτηση)",title.strip()):
+            continue
         try:
             link = clean_url(urljoin(base_url, a["href"]))
         except ValueError:
@@ -99,7 +106,7 @@ def discover(source):
             continue
         if not re.search(source["path_pattern"], p.path) or p.path.rstrip("/") in source.get("exclude", []):
             continue
-        if not 15 <= len(title) <= 250:
+        if not 12 <= len(title) <= 650:
             if source["name"] in ("European Youth Portal", "Eurodesk", "CIVIS Agora"):
                 title = source["name"] + " opportunity " + "-".join(re.findall(r"\d+", p.path))
             else:
@@ -107,8 +114,8 @@ def discover(source):
         if source.get("title_pattern") and not re.search(source["title_pattern"], title):
             continue
         key = identifier(link)
-        found[key] = {"id": key, "title": title, "url": link, "source": source["name"],
-                      "relevance_hint": bool(TERMS.search(title)), "status": "pending_review", "browser_detail": bool(source.get("browser_detail"))}
+        found[key] = {"id": key, "title": title[:250], "url": link, "source": source["name"],
+                      "relevance_hint": bool(TERMS.search(title)), "status": "pending_review", "browser_detail": bool(source.get("browser_detail")), "greek_youth": bool(source.get("greek_youth"))}
     if not found:
         raise RuntimeError("No matching links; sample paths: " + ", ".join(sorted({urlsplit(urljoin(base_url, a.get("href", ""))).path[:100] for a in soup.select("a[href]") if re.search(r"opportun|program|course|bip|share", a.get("href",""),re.I)})[:8]))
     values = list(found.values())
@@ -131,6 +138,8 @@ def enrich(item):
         main = soup.select_one("main, [role=main], article, #content")
         if item["source"] in ("Hellenic Youth Participation", "European Youth Portal", "CIVIS ΕΚΠΑ", "CIVIS Agora", "ForesTEEN", "Eurodesk", "Culture Moves Europe") and main is None:
             main = soup.body
+        if main is None:
+            main = soup.select_one(".entry-content, .post-content, .elementor-location-single")
         if item["source"] == "Hellenic Youth Participation":
             main = soup.body
         if item.get("browser_detail") and (main is None or not re.search(r"application deadline|deadline|eligibility|who can apply", main.get_text(" ", strip=True), re.I)):
@@ -149,6 +158,10 @@ def enrich(item):
             heading = main.find("h1")
             if heading and heading.get_text(strip=True) and heading.get_text(strip=True).lower() not in ("opportunity detail page", "opportunity finder", "civis agora"):
                 item["title"] = heading.get_text(" ", strip=True)[:250]
+        if item.get("greek_youth"):
+            heading = main.find("h1") or soup.find("h1")
+            if heading and 12 <= len(heading.get_text(strip=True)) <= 250:
+                item["title"] = heading.get_text(" ", strip=True)
         item.update(analyze(item["title"], text))
         if item["source"] == "Hellenic Youth Participation":
             heading = main.find("h1")
@@ -165,6 +178,8 @@ def enrich(item):
             item.update(assess_agora(item["title"], text))
         elif item["source"] == "Eurodesk":
             item.update(assess_eurodesk(item["title"], text))
+        elif item.get("greek_youth"):
+            item.update(assess_greek_youth(item["title"], text, item["source"]))
         else:
             item.update(assess(item["title"], text))
         item["detail_status"] = "ok"
@@ -204,7 +219,7 @@ def collect():
         years = [int(y) for y in re.findall(r"\b20\d{2}\b", title)]
         old = bool(years and max(years) < date.today().year)
         organisation = bool(re.search(r"residency hosts|call for organisations|call for organizations|chapter proposals|job vacancy", title, re.I))
-        student = bool(re.search(r"student|youth|young|teen|summer school|volunteer|exchange|criticism", title, re.I))
+        student = bool(re.search(r"student|youth|young|teen|summer school|volunteer|exchange|criticism|φοιτητ|ανταλλαγ|εθελοντ|υποτροφ", title, re.I))
         if item["source"] == "Hellenic Youth Participation":
             return (False, False, False, False, -int(parse_qs(urlsplit(item["url"]).query)["Opportunity_id"][0]))
         return (old, organisation, not student, not item["relevance_hint"], -max(years, default=date.today().year))

@@ -4,6 +4,9 @@ from datetime import date, datetime, timedelta, timezone
 from urllib.parse import urlsplit
 
 TRUSTED = {
+    "U.Grow": ("u-grow.gr", r"/(?:el/)?[^/]+/?"),
+    "Imagine Heritage": ("imagineheritage.com", r"/20\d{2}/\d{2}/\d{2}/[^/]+/?"),
+    "CET Platform Hellas": ("cetplatformgr.com", r"/20\d{2}/\d{2}/\d{2}/[^/]+/?"),
     "CIVIS ΕΚΠΑ": ("www.interel.uoa.gr", r"/anakoinoseis_kai_ekdiloseis/proboli_anakoinosis/[^/]+/?"),
     "ForesTEEN": ("teentheatrenetwork.eu", r"/en/post/[^/]+/\d+/?"),
     "Eurodesk": ("programmes.eurodesk.eu", r"/(?:[a-z]{2}/)?programme/\d+(?:/[a-z]{2})?/?"),
@@ -21,6 +24,7 @@ def shortlist(rows, approved, today=None, now=None):
     now = now or datetime.now(timezone.utc)
     known = {x["url"].rstrip("/") for x in approved}
     output = []
+    title_keys = set()
     for x in rows:
         try:
             title, url = x["title"], x["url"]
@@ -40,6 +44,10 @@ def shortlist(rows, approved, today=None, now=None):
                 continue
             if x.get("audience_hint") != "undergraduate" or not x.get("greece_hint") or not x.get("mobility_hint") or x.get("blocked") or x.get("local_or_online"):
                 continue
+            title_key = (re.sub(r"[^\w]+", " ", title.casefold()).strip(), deadline.isoformat())
+            if title_key in title_keys:
+                continue
+            title_keys.add(title_key)
             output.append({"title": title[:250], "url": url, "source": x["source"],
                            "deadline_hint": deadline.isoformat(), "checked_at": checked.isoformat(),
                            "category_hint": x.get("category_hint", "other"), "topics": x.get("topics", ["mobility"]), "country_hint": x.get("country_hint"), "funding_signal": bool(x.get("funding_signal")), "audiences": ["undergraduate"], "student_score": x["student_score"], "status": "automatic_unverified"})

@@ -119,3 +119,29 @@ def assess_eurodesk(title,text):
     if young and eu and not restricted and x["mobility_hint"]:
         x.update(audience_hint="undergraduate",greece_hint=True,student_score=60+x["subject_score"]+(25 if x["funding_signal"] else 0))
     return x
+
+
+def assess_greek_youth(title,text,source):
+    """Only explicit youth mobility abroad; Greek publishers alone do not prove eligibility."""
+    x=assess(title,text)
+    combined=title+"\n"+text
+    youth=bool(re.search(r"youth exchange|ανταλλαγ[ήέ] νέων|European Solidarity Corps|ευρωπαϊκ.{0,30}σώμα αλληλεγγύης",combined,re.I))
+    young=bool(re.search(r"(?:young people|young adults|νέοι|νέους|νέων|ηλικίας|participants).{0,60}(?:from Greece|από την Ελλάδα|18\s*[–−-]\s*(?:25|26|29|30)|18\s*(?:to|έως)\s*30)|\b18\s*[–−-]\s*(?:25|26|29|30)\b",combined,re.I))
+    greek=bool(re.search(r"(?:young people|youth|participants|residents|volunteers)\s+from Greece|resid(?:ing|ent)s? in Greece|based in Greece|από την Ελλάδα|διαμένουν στην Ελλάδα|κάτοικοι Ελλάδας|Greek participants",combined,re.I))
+    if source=="CET Platform Hellas" and youth and young:
+        # The Greek sending organisation explicitly recruits a national group.
+        greek=greek or bool(re.search(r"πρόσκληση συμμετοχής.{0,150}ανταλλαγή νέων",title,re.I))
+    loc=re.search(r"(?:where|destination|venue|location|προορισμός|πού|που)\s*[:;]\s*(.{3,100}?)(?=\s+(?:when|dates|deadline|host|organis[ae]r|participants|ημερομηνίες|προθεσμία|πότε|οργανισμός)\b|$)",text,re.I)
+    foreign=bool(loc and not re.search(r"Greece|Ελλάδα|Athens|Αθήνα|Corfu|Κέρκυρα|Thessaloniki|Θεσσαλονίκη|online|διαδικτυα",loc.group(1),re.I) and re.search(r",|Italy|Spain|Germany|Poland|France|Portugal|Croatia|Italy|Ιταλία|Ισπανία|Γερμανία|Πολωνία|Γαλλία|Πορτογαλία|Κροατία",loc.group(1),re.I))
+    foreign=foreign or bool(re.search(r"(?:youth exchange|exchange|project|programme|ανταλλαγή|πρόγραμμα).{0,80}(?:in|στην|στη|στο)\s+(?:Palermo|Italy|Spain|Germany|Poland|France|Portugal|Croatia|Oldenburg|Ιταλία|Ισπανία|Γερμανία|Πολωνία|Γαλλία|Πορτογαλία|Κροατία)",combined,re.I))
+    closed=bool(re.search(r"applications (?:are |have )?closed|οι αιτήσεις έχουν κλείσει|έληξε η προθεσμία|deadline has passed|fully online|online.only",combined,re.I))
+    restricted=bool(re.search(r"youth workers only|teachers only|only for trainers|αποκλειστικά.{0,35}(?:εκπαιδευτικούς|επαγγελματίες)|must have professional experience",combined,re.I))
+    if not (youth and young and greek and foreign) or x["blocked"] or x["local_or_online"] or closed or restricted:
+        # Do not let a generic text score bypass the source-specific checks.
+        x.update(audience_hint="unknown",greece_hint=False,mobility_hint=False,student_score=0)
+        return x
+    funded=x["funding_signal"] or bool(re.search(r"καλύπτονται πλήρως διαμονή και διατροφή|επιστρέφονται ταξιδιωτικά έξοδα|travel reimbursement|travel costs.{0,35}reimburs|food and accommodation.{0,25}covered",text,re.I))
+    x.update(audience_hint="undergraduate",greece_hint=True,mobility_hint=True,
+             funding_signal=funded,student_score=60+x["subject_score"]+(25 if funded else 0),
+             category_hint="exchange" if re.search(r"youth exchange|ανταλλαγ[ήέ] νέων",combined,re.I) else "volunteering")
+    return x

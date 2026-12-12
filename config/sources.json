@@ -8,6 +8,88 @@
     "detail_limit": 20
   },
   {
+    "name": "U.Grow",
+    "url": "https://u-grow.gr/external-calls-for-participants/",
+    "extra_url": "https://u-grow.gr/el/calls-συμμετεχόντων/",
+    "path_pattern": "^/(?:el/)?[^/]+/?$",
+    "selector": "main a[href], article a[href], a[href*='youth-exchange'], a[href*='sending-'], a[href*='volunteer']",
+    "title_pattern": "(?i)youth exchange|volunteer|solidarity corps|erasmus|sending|open call|ανταλλαγ|εθελοντ|πρόσκληση συμμετοχ|ευκαιρία συμμετοχ",
+    "detail_limit": 12,
+    "greek_youth": true,
+    "exclude": [
+      "/external-calls-for-participants",
+      "/el/calls-συμμετεχόντων"
+    ]
+  },
+  {
+    "name": "Imagine Heritage",
+    "url": "https://imagineheritage.com/",
+    "path_pattern": "^/20\\d{2}/\\d{2}/\\d{2}/[^/]+/?$",
+    "selector": "a[href]",
+    "title_pattern": "(?i)youth exchange|volunteer|solidarity corps|erasmus|sending|open call|ανταλλαγ|εθελοντ|πρόσκληση συμμετοχ|ευκαιρία συμμετοχ|culture for diversity|art & drama",
+    "detail_limit": 6,
+    "greek_youth": true
+  },
+  {
+    "name": "CET Platform Hellas",
+    "url": "https://cetplatformgr.com/category/project-calls/",
+    "path_pattern": "^/20\\d{2}/\\d{2}/\\d{2}/[^/]+/?$",
+    "selector": "a[href]",
+    "title_pattern": "(?i)youth exchange|volunteer|solidarity corps|erasmus|sending|open call|ανταλλαγ|εθελοντ|πρόσκληση συμμετοχ|ευκαιρία συμμετοχ|συνέχισε να διαβάζεις",
+    "detail_limit": 6,
+    "greek_youth": true
+  },
+  {
+    "name": "Ίδρυμα Ωνάση",
+    "url": "https://www.onassis.org/el/open-calls-past/",
+    "extra_url": "https://www.onassis.org/el/initiatives/scholarships",
+    "path_pattern": "^/el/(?:open-calls(?:-past)?|news)/[^/]+/?$",
+    "selector": "a[href*='/open-calls'], a[href*='/news/']",
+    "title_pattern": "(?i)υποτροφ|θεριν|summer school|open call|πρόσκληση|scholarship|κινητικότητ|ανταλλαγ",
+    "detail_limit": 5
+  },
+  {
+    "name": "Ίδρυμα Σταύρος Νιάρχος",
+    "url": "https://www.snf.org/el/nea-istories/nea/",
+    "path_pattern": "^/el/nea-istories/nea/(?:[^/]+/)?[^/]+/?$",
+    "selector": "a[href*='/nea-istories/nea/']",
+    "title_pattern": "(?i)υποτροφ|θεριν|summer school|open call|πρόσκληση|scholarship|κινητικότητ|ανταλλαγ|πρακτική άσκηση|internship",
+    "detail_limit": 3
+  },
+  {
+    "name": "Υπουργείο Παιδείας",
+    "url": "https://www.minedu.gov.gr/anotati-ekpaidefsi/ypotrofies-klirodotimata-anotati-ekpaidefsi",
+    "path_pattern": "^/(?:site|anotati-ekpaidefsi/ypotrofies-klirodotimata-anotati-ekpaidefsi)/\\d+-[^/]+/?$",
+    "selector": "a[href]",
+    "title_pattern": "(?i)υποτροφ.{0,100}(κυβέρνησ|κράτ|εξωτερικ|θεριν|θέρους)|προκήρυξη υποτροφ",
+    "detail_limit": 5
+  },
+  {
+    "name": "ΙΚΥ",
+    "url": "https://www.iky.gr/category/ypotrofies/ypotrofies-gia-ellines/klirodotimata-1695363706/ypotrofies-gia-exoteriko/",
+    "extra_url": "https://www.iky.gr/category/ypotrofies/",
+    "path_pattern": "^/[^/]+/?$",
+    "selector": "article a[href], main h2 a[href], main h3 a[href], a[href]",
+    "title_pattern": "(?i)προκήρυξη|πρόσκληση|υποτροφ.{0,100}εξωτερικ",
+    "detail_limit": 5
+  },
+  {
+    "name": "ΙΝΕΔΙΒΙΜ",
+    "url": "https://www.inedivim.gr/news/category/ανακοινώσεις/",
+    "path_pattern": "^/news/(?!category/)[^/]+/?$",
+    "selector": "a[href*='/news/']",
+    "title_pattern": "(?i)erasmus|eurodesk|ευρωπαϊκ.{0,40}αλληλεγγύ|ανταλλαγ|κινητικότητ",
+    "detail_limit": 4
+  },
+  {
+    "name": "Culture for Change",
+    "url": "https://www.cultureforchange.net/news",
+    "path_pattern": "^/(?:news|post)/[^/]+/?$",
+    "selector": "a[href*='/news/'], a[href*='/post/']",
+    "title_pattern": "(?i)υποτροφ|θεριν|summer school|open call|πρόσκληση|scholarship|κινητικότητ|ανταλλαγ",
+    "detail_limit": 4
+  },
+  {
     "name": "On the Move",
     "url": "https://on-the-move.org/news/deadlines",
     "path_pattern": "^/news/[^/]+$",

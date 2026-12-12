@@ -66,3 +66,6 @@ CIVIS student calls are monitored through official NKUA announcements, with an e
 
 ## Collector diagnostics
 CIVIS Agora offering IDs and Eurodesk language-prefixed programme IDs are extracted from public links. Each source reports candidate, detail-read and public-shortlist counts. Alternative listings are attempted even if the primary listing is empty. Culture Moves Europe is monitored for review, not automatically treated as an undergraduate opportunity. No login, private API or access challenge bypass.
+
+## Greek source expansion
+U.Grow, Imagine Heritage and CET Platform Hellas are candidate sources with strict youth, national eligibility, international travel and deadline checks. Onassis, SNF, Ministry of Education, IKY, INEDIVIM and Culture for Change are review-only; a public article or a grant to an organisation is not an individual mobility call. PDF-only terms require human review. Parliament is not enabled as a collector until a relevant stable call listing is identified. Robots policies are cached per origin per run. Exact matching titles and deadlines are deduplicated; translated or differently named duplicates may still need review.
