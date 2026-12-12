@@ -7,6 +7,7 @@ on:
       - 'hub.py'
       - 'intelligence.py'
       - 'publication.py'
+      - 'student.py'
       - 'config/sources.json'
       - 'tests/**'
       - '.github/workflows/collect.yml'
