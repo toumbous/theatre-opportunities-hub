@@ -3,9 +3,9 @@ import re
 from datetime import date, datetime
 from html import escape
 
-MONTH = r"Ιανουαρίου|Φεβρουαρίου|Μαρτίου|Απριλίου|Μαΐου|Μαίου|Ιουνίου|Ιουλίου|Αυγούστου|Σεπτεμβρίου|Οκτωβρίου|Νοεμβρίου|Δεκεμβρίου|Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?"
+MONTH = r"Ιανουαρίου|Ιανουάριος|Φεβρουαρίου|Φεβρουάριος|Μαρτίου|Μάρτιος|Απριλίου|Απρίλιος|Μαΐου|Μαίου|Μάιος|Ιουνίου|Ιούνιος|Ιουλίου|Ιούλιος|Αυγούστου|Αύγουστος|Σεπτεμβρίου|Σεπτέμβριος|Οκτωβρίου|Οκτώβριος|Νοεμβρίου|Νοέμβριος|Δεκεμβρίου|Δεκέμβριος|Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?"
 DATE = re.compile(r"\b(?:\d{4}-\d{2}-\d{2}|\d{1,2}[/.]\d{1,2}[/.]\d{4}|\d{1,2}(?:st|nd|rd|th)?\s+(?:" + MONTH + r")\.?\s*,?\s*\d{4}|(?:" + MONTH + r")\.?\s+\d{1,2}(?:st|nd|rd|th)?\s*,?\s*\d{4})\b", re.I)
-DEADLINE = re.compile(r"\b(?:προθεσμία υποβολής(?: αιτήσεων)?|προθεσμία αιτήσεων|καταληκτική ημερομηνία(?: υποβολής αιτήσεων)?|αιτήσεις (?:έως|μέχρι)|δήλωση συμμετοχής (?:έως|μέχρι)|deadline for application|application(?:s)?\s+deadline|deadline(?:\s+for\s+(?:applications?|submission[s]?))?|apply\s+(?:by|before|until)|submit\s+by|closing\s+date)\b", re.I)
+DEADLINE = re.compile(r"\b(?:προθεσμία υποβολής(?: αιτήσεων)?|προθεσμία αιτήσεων|καταληκτική ημερομηνία(?: υποβολής αιτήσεων)?|προθεσμία συμμετοχής|υποβολή αιτήσεων (?:έως|μέχρι)|υποβάλλονται (?:έως|μέχρι)|registration deadline|applications (?:close|until)|αιτήσεις (?:έως|μέχρι)|δήλωση συμμετοχής (?:έως|μέχρι)|deadline for application|application(?:s)?\s+deadline|deadline(?:\s+for\s+(?:applications?|submission[s]?))?|apply\s+(?:by|before|until)|submit\s+by|closing\s+date)\b", re.I)
 RULES = {
     "theatre": (30, r"\b(?:theat(?:re|er)|dramaturg\w*|playwright\w*|performing arts|performance art|scenograph\w*)\b"),
     "arts": (15, r"\b(?:artis\w*|cultur\w*|museum\w*|dance|film|heritage|digital humanities)\b"),
@@ -19,20 +19,23 @@ CATEGORIES = [
     ("residency", r"\bresidenc\w*\b"), ("festival", r"\bfestival\b"),
     ("conference", r"\bconference\b"), ("exchange", r"\bexchange\b"), ("workshop", r"\bworkshop\b"),
 ]
-FUNDING = re.compile(r"\b(?:fully funded|full funding|travel (?:costs|expenses|grant)|accommodation|stipend|scholarship|bursary|participation fee|registration fee|self-funded|no funding)\b", re.I)
-ELIGIBILITY = re.compile(r"\b(?:eligible|eligibility|who can apply|open to|participants from|applicants must|participant profile|students|undergraduates|postgraduates)\b", re.I)
+FUNDING = re.compile(r"\b(?:fully funded|full funding|travel (?:costs|expenses|grant)|accommodation|stipend|scholarship|bursary|υποτροφία|υποτροφίες|επιχορήγηση|κάλυψη εξόδων|δωρεάν διαμονή|travel reimbursement|participation fee|registration fee|self-funded|no funding)\b", re.I)
+ELIGIBILITY = re.compile(r"\b(?:eligible|eligibility|who can apply|open to|participants from|applicants must|participant profile|students|undergraduates|postgraduates|προπτυχιακοί|φοιτητές|φοιτήτριες|ηλικίες|ηλικία|δικαιούχοι|δικαίωμα συμμετοχής)\b", re.I)
 LOCATION = re.compile(r"\b(?:activity location|host country|location|venue)\s*[:\s]\s*([^.!?;\n]{3,100})", re.I)
 
 
 def parse_date(raw):
+    raw = re.sub(r"(?<=\d)η\b", "", raw)
     for i, month in enumerate(("Ιανουαρίου","Φεβρουαρίου","Μαρτίου","Απριλίου","Μαΐου","Ιουνίου","Ιουλίου","Αυγούστου","Σεπτεμβρίου","Οκτωβρίου","Νοεμβρίου","Δεκεμβρίου"),1):
+        raw = re.sub(month, str(i), raw, flags=re.I)
+    for i, month in enumerate(("Ιανουάριος","Φεβρουάριος","Μάρτιος","Απρίλιος","Μάιος","Ιούνιος","Ιούλιος","Αύγουστος","Σεπτέμβριος","Οκτώβριος","Νοέμβριος","Δεκέμβριος"),1):
         raw = re.sub(month, str(i), raw, flags=re.I)
     raw = re.sub("Μαίου", "5", raw, flags=re.I)
     raw = re.sub(r"(?<=\d)(?:st|nd|rd|th)\b", "", raw, flags=re.I)
     raw = raw.replace(",", " ").replace(".", " ").strip()
     raw = re.sub(r"\s+", " ", raw)
     # Slash numeric dates follow European day/month/year convention.
-    for fmt in ("%Y-%m-%d", "%d/%m/%Y", "%d %m %Y", "%d %B %Y", "%d %b %Y", "%B %d %Y", "%b %d %Y"):
+    for fmt in ("%Y-%m-%d", "%d/%m/%Y", "%d %m %Y", "%m %d %Y", "%d %B %Y", "%d %b %Y", "%B %d %Y", "%b %d %Y"):
         try:
             return datetime.strptime(raw.replace("Sept", "Sep"), fmt).date().isoformat()
         except ValueError:
@@ -68,6 +71,14 @@ def analyze(title, text, today=None):
             value = parse_date(match.group())
             if value:
                 dates.add(value)
+    # Some Greek portals show weekday, month, day, year rather than day/month.
+    for m in DEADLINE.finditer(text):
+        win = text[m.end():m.end()+100]
+        if re.match(r"\s*[:;]?\s*(?:Δευτέρα|Τρίτη|Τετάρτη|Πέμπτη|Παρασκευή|Σάββατο|Κυριακή),?\s*", win, re.I):
+            match = DATE.search(win)
+            if match and match.start()<45:
+                value=parse_date(match.group())
+                if value: dates.add(value)
     deadline = next(iter(dates)) if len(dates)==1 else None
     status = "unknown" if not dates else "ambiguous" if len(dates)>1 else "past" if deadline < today.isoformat() else "current_hint"
     if status == "current_hint":

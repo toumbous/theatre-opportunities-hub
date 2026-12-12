@@ -33,11 +33,20 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          RUN_ID=$(gh run list --workflow collect.yml --branch main --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')
-          if [ -n "$RUN_ID" ]; then
-            gh run download "$RUN_ID" --name opportunities-review --dir review || rm -rf review
-          fi
+          RUN_IDS=$(gh run list --workflow collect.yml --branch main --status success --limit 4 --json databaseId --jq '.[].databaseId')
+          first=1
+          for RUN_ID in $RUN_IDS; do
+            if [ "$first" = 1 ]; then
+              gh run download "$RUN_ID" --name opportunities-review --dir review || rm -rf review
+              first=0
+            else
+              gh run download "$RUN_ID" --name opportunities-review --dir "previous/$RUN_ID" || rm -rf "previous/$RUN_ID"
+            fi
+          done
       - run: python hub.py build
+      - name: Summarize public feeds
+        run: |
+          python -c 'import json; from collections import Counter; a=json.load(open("build/opportunities.json"))["opportunities"]; d=json.load(open("build/discovery.json"))["opportunities"]; print("PUBLIC_FEED",json.dumps({"approved":len(a),"undergraduates":sum("undergraduate" in x["audiences"] for x in a)+sum("undergraduate" in x["audiences"] for x in d),"automatic":len(d),"retained":sum(bool(x.get("carried_forward")) for x in d),"by_source":dict(Counter(x["source"] for x in d))},ensure_ascii=False))'
       - uses: actions/upload-pages-artifact@v3
         with:
           path: build

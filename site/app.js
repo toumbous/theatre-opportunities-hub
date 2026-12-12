@@ -41,7 +41,7 @@ function renderDiscovery(){
   for(const x of candidates){
     const u=new URL(x.url);if(u.protocol!=="https:")continue;
     const card=make("article","","card");
-    card.append(make("p","Πιθανή φοιτητική ευκαιρία · μη επαληθευμένη","eyebrow"),make("h2",x.title),make("p",(x.country_hint?x.country_hint+" · ":"")+(x.topics||[]).map(t=>topics[t]||t).join(", ")),make("p","Πιθανή προθεσμία: "+x.deadline_hint),make("p","Χρηματοδότηση και επιλεξιμότητα: έλεγχος στην πηγή"),make("p","Πηγή: "+x.source,"meta"));
+    card.append(make("p","Πιθανή φοιτητική ευκαιρία · μη επαληθευμένη","eyebrow"),make("h2",x.title),make("p",(x.country_hint?x.country_hint+" · ":"")+(x.topics||[]).map(t=>topics[t]||t).join(", ")),make("p","Πιθανή προθεσμία: "+x.deadline_hint),make("p",x.funding_signal?"Πιθανή οικονομική υποστήριξη · επιβεβαίωση στην πηγή":"Χρηματοδότηση: δεν έχει επιβεβαιωθεί"),make("p","Επιλεξιμότητα: έλεγχος στην πηγή"),make("p","Τελευταίος έλεγχος: "+x.checked_at.slice(0,10)+(x.carried_forward?" · προηγούμενη συλλογή":""),"meta"),make("p","Πηγή: "+x.source,"meta"));
     const a=make("a","Έλεγχος στην πηγή");a.href=u.href;a.target="_blank";a.rel="noopener noreferrer";card.append(a);target.append(card);
   }
 }
@@ -51,7 +51,7 @@ async function discovery(){
   try{
     const r=await fetch("./discovery.json",{cache:"no-cache"});if(!r.ok)throw Error();
     const data=await r.json(), now=Date.now(), today=new Date().toISOString().slice(0,10);
-    discoveries=data.opportunities.filter(x=>x.status==="automatic_unverified"&&x.deadline_hint>today&&now-Date.parse(x.checked_at)<=172800000&&Date.parse(x.checked_at)<=now);
+    discoveries=data.opportunities.filter(x=>x.status==="automatic_unverified"&&x.deadline_hint>=today&&now-Date.parse(x.checked_at)<=172800000&&Date.parse(x.checked_at)<=now);
     renderDiscovery();
   }catch{status.textContent="Δεν υπάρχουν προσωρινά διαθέσιμα αποτελέσματα αυτόματης αναζήτησης.";}
 }

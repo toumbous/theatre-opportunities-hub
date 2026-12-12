@@ -6,6 +6,8 @@ on:
     paths:
       - 'hub.py'
       - 'browser_discovery.py'
+      - 'feeds.py'
+      - 'resilience.py'
       - 'intelligence.py'
       - 'publication.py'
       - 'student.py'
@@ -22,7 +24,7 @@ permissions:
 jobs:
   collect:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

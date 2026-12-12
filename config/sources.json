@@ -8,6 +8,85 @@
     "detail_limit": 20
   },
   {
+    "name": "You in Europe",
+    "url": "https://youineurope.gr/",
+    "path_pattern": "^/(?!category/|tag/|author/|page/)[^/]+/?$",
+    "selector": "a[href]",
+    "title_pattern": "(?i)youth exchange|volunteer|solidarity corps|erasmus|sending|open call|ανταλλαγ|εθελοντ|πρόσκληση συμμετοχ|ευκαιρία συμμετοχ",
+    "detail_limit": 10,
+    "greek_youth": true,
+    "rss": true
+  },
+  {
+    "name": "Γραφείο Διασύνδεσης ΔΠΘ",
+    "url": "https://euraxess.duth.gr/portal/?q=education",
+    "extra_url": "https://euraxess.duth.gr/portal/?q=node",
+    "path_pattern": "^/portal/?$",
+    "selector": "a[href*='node']",
+    "title_pattern": "(?i)υποτροφ|θεριν|summer school|open call|πρόσκληση|scholarship|κινητικότητ|ανταλλαγ|fellowship|residenc|mobility|εθελοντ|volunteer|youth exchange",
+    "detail_limit": 8
+  },
+  {
+    "name": "Πρεσβεία Ιαπωνίας",
+    "url": "https://www.gr.emb-japan.go.jp/itprtop_el/",
+    "path_pattern": "^/itpr_el/[^/]+\\.html$",
+    "selector": "a[href*='itpr_el/']",
+    "title_pattern": "(?i)υποτροφ|θεριν|summer school|open call|πρόσκληση|scholarship|κινητικότητ|ανταλλαγ|fellowship|residenc|mobility|MIRAI|MEXT|χρηματοδότησης",
+    "detail_limit": 5
+  },
+  {
+    "name": "DAAD Ελλάδος",
+    "url": "https://www.daad.gr/el/ypotrofies/",
+    "path_pattern": "^/el/\\d{4}/\\d{2}/\\d{2}/[^/]+/?$",
+    "selector": "a[href]",
+    "title_pattern": "(?i)υποτροφ|θεριν|summer school|open call|πρόσκληση|scholarship|κινητικότητ|ανταλλαγ|fellowship|residenc|mobility",
+    "detail_limit": 4,
+    "direct_page": true
+  },
+  {
+    "name": "Γαλλικό Ινστιτούτο",
+    "url": "https://www.ifg.gr/eksasfalise-spoudes-sti-gallia/ypotrofies/",
+    "path_pattern": "^/(?:events|actualites|ekdiloseis|eksasfalise-spoudes-sti-gallia)/[^/]+(?:/[^/]+)?/?$",
+    "selector": "a[href]",
+    "title_pattern": "(?i)υποτροφ|θεριν|summer school|open call|πρόσκληση|scholarship|κινητικότητ|ανταλλαγ|fellowship|residenc|mobility",
+    "detail_limit": 4,
+    "direct_page": true
+  },
+  {
+    "name": "Goethe-Institut",
+    "url": "https://www.goethe.de/ins/gr/el/m/kul/ser/aun.html",
+    "path_pattern": "^/ins/gr/el/(?:m/)?kul/[^/]+(?:/[^/]+)*\\.html$",
+    "selector": "a[href]",
+    "title_pattern": "(?i)υποτροφ|θεριν|summer school|open call|πρόσκληση|scholarship|κινητικότητ|ανταλλαγ|fellowship|residenc|mobility",
+    "detail_limit": 3,
+    "direct_page": true
+  },
+  {
+    "name": "International Theatre Institute",
+    "url": "https://iti-worldwide.org/",
+    "path_pattern": "^/[^/]+\\.html$",
+    "selector": "a[href]",
+    "title_pattern": "(?i)υποτροφ|θεριν|summer school|open call|πρόσκληση|scholarship|κινητικότητ|ανταλλαγ|fellowship|residenc|mobility|festival|theatre|theater",
+    "detail_limit": 4,
+    "direct_page": true
+  },
+  {
+    "name": "British Council Ελλάδας",
+    "url": "https://www.britishcouncil.gr/en/events",
+    "path_pattern": "^/en/events/[^/]+/?$",
+    "selector": "a[href*='/en/events/']",
+    "title_pattern": "(?i)υποτροφ|θεριν|summer school|open call|πρόσκληση|scholarship|κινητικότητ|ανταλλαγ|fellowship|residenc|mobility|arts|theatre|dance|cultural",
+    "detail_limit": 4
+  },
+  {
+    "name": "ifa",
+    "url": "https://www.ifa.de/en/funding/",
+    "path_pattern": "^/en/funding/[^/]+/?$",
+    "selector": "a[href*='/en/funding/']",
+    "title_pattern": "(?i)υποτροφ|θεριν|summer school|open call|πρόσκληση|scholarship|κινητικότητ|ανταλλαγ|fellowship|residenc|mobility|funding|artists",
+    "detail_limit": 4
+  },
+  {
     "name": "U.Grow",
     "url": "https://u-grow.gr/external-calls-for-participants/",
     "extra_url": "https://u-grow.gr/el/calls-συμμετεχόντων/",
@@ -19,7 +98,8 @@
     "exclude": [
       "/external-calls-for-participants",
       "/el/calls-συμμετεχόντων"
-    ]
+    ],
+    "rss": true
   },
   {
     "name": "Imagine Heritage",
@@ -28,7 +108,8 @@
     "selector": "a[href]",
     "title_pattern": "(?i)youth exchange|volunteer|solidarity corps|erasmus|sending|open call|ανταλλαγ|εθελοντ|πρόσκληση συμμετοχ|ευκαιρία συμμετοχ|culture for diversity|art & drama",
     "detail_limit": 6,
-    "greek_youth": true
+    "greek_youth": true,
+    "rss": true
   },
   {
     "name": "CET Platform Hellas",
@@ -37,7 +118,8 @@
     "selector": "a[href]",
     "title_pattern": "(?i)youth exchange|volunteer|solidarity corps|erasmus|sending|open call|ανταλλαγ|εθελοντ|πρόσκληση συμμετοχ|ευκαιρία συμμετοχ|συνέχισε να διαβάζεις",
     "detail_limit": 6,
-    "greek_youth": true
+    "greek_youth": true,
+    "rss": true
   },
   {
     "name": "Ίδρυμα Ωνάση",
@@ -51,10 +133,12 @@
   {
     "name": "Ίδρυμα Σταύρος Νιάρχος",
     "url": "https://www.snf.org/el/nea-istories/nea/",
-    "path_pattern": "^/el/nea-istories/nea/(?:[^/]+/)?[^/]+/?$",
-    "selector": "a[href*='/nea-istories/nea/']",
+    "path_pattern": "^/(?:el/nea-istories/nea|en/news-stories/news)/(?:[^/]+/)?[^/]+/?$",
+    "selector": "a[href*='/nea-istories/nea/'],a[href*='/news-stories/news/']",
     "title_pattern": "(?i)υποτροφ|θεριν|summer school|open call|πρόσκληση|scholarship|κινητικότητ|ανταλλαγ|πρακτική άσκηση|internship",
-    "detail_limit": 3
+    "detail_limit": 3,
+    "extra_url": "https://www.snf.org/en/news-stories/news/",
+    "browser": true
   },
   {
     "name": "Υπουργείο Παιδείας",
@@ -62,7 +146,9 @@
     "path_pattern": "^/(?:site|anotati-ekpaidefsi/ypotrofies-klirodotimata-anotati-ekpaidefsi)/\\d+-[^/]+/?$",
     "selector": "a[href]",
     "title_pattern": "(?i)υποτροφ.{0,100}(κυβέρνησ|κράτ|εξωτερικ|θεριν|θέρους)|προκήρυξη υποτροφ",
-    "detail_limit": 5
+    "detail_limit": 5,
+    "extra_url": "https://www.minedu.gov.gr/",
+    "browser": true
   },
   {
     "name": "ΙΚΥ",
@@ -71,7 +157,8 @@
     "path_pattern": "^/[^/]+/?$",
     "selector": "article a[href], main h2 a[href], main h3 a[href], a[href]",
     "title_pattern": "(?i)προκήρυξη|πρόσκληση|υποτροφ.{0,100}εξωτερικ",
-    "detail_limit": 5
+    "detail_limit": 5,
+    "rss": true
   },
   {
     "name": "ΙΝΕΔΙΒΙΜ",
@@ -87,7 +174,10 @@
     "path_pattern": "^/(?:news|post)/[^/]+/?$",
     "selector": "a[href*='/news/'], a[href*='/post/']",
     "title_pattern": "(?i)υποτροφ|θεριν|summer school|open call|πρόσκληση|scholarship|κινητικότητ|ανταλλαγ",
-    "detail_limit": 4
+    "detail_limit": 4,
+    "rss": true,
+    "extra_url": "https://www.cultureforchange.net/",
+    "browser": true
   },
   {
     "name": "On the Move",
@@ -169,6 +259,7 @@
     "selector": "a[href*='/offering/']",
     "browser": true,
     "browser_detail": true,
-    "detail_limit": 10
+    "detail_limit": 10,
+    "extra_url": "https://civis-agora.widening.eu/bip"
   }
 ]

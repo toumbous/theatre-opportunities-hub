@@ -4,6 +4,7 @@ from datetime import date, datetime, timedelta, timezone
 from urllib.parse import urlsplit
 
 TRUSTED = {
+    "You in Europe": ("youineurope.gr", r"/[^/]+/?"),
     "U.Grow": ("u-grow.gr", r"/(?:el/)?[^/]+/?"),
     "Imagine Heritage": ("imagineheritage.com", r"/20\d{2}/\d{2}/\d{2}/[^/]+/?"),
     "CET Platform Hellas": ("cetplatformgr.com", r"/20\d{2}/\d{2}/\d{2}/[^/]+/?"),
@@ -24,7 +25,7 @@ def shortlist(rows, approved, today=None, now=None):
     now = now or datetime.now(timezone.utc)
     known = {x["url"].rstrip("/") for x in approved}
     output = []
-    title_keys = set()
+    title_keys = {(re.sub(r"[^\w]+", " ", x.get("title","").casefold()).strip(), x.get("deadline")) for x in approved}
     for x in rows:
         try:
             title, url = x["title"], x["url"]
@@ -38,7 +39,7 @@ def shortlist(rows, approved, today=None, now=None):
                 continue
             deadline = date.fromisoformat(x["deadline_hint"])
             checked = datetime.fromisoformat(x["checked_at"])
-            if deadline <= today or checked > now or now - checked > timedelta(days=2):
+            if deadline < today or checked > now or now - checked > timedelta(days=2):
                 continue
             if x.get("deadline_candidates") != [deadline.isoformat()]:
                 continue
@@ -50,7 +51,7 @@ def shortlist(rows, approved, today=None, now=None):
             title_keys.add(title_key)
             output.append({"title": title[:250], "url": url, "source": x["source"],
                            "deadline_hint": deadline.isoformat(), "checked_at": checked.isoformat(),
-                           "category_hint": x.get("category_hint", "other"), "topics": x.get("topics", ["mobility"]), "country_hint": x.get("country_hint"), "funding_signal": bool(x.get("funding_signal")), "audiences": ["undergraduate"], "student_score": x["student_score"], "status": "automatic_unverified"})
+                           "category_hint": x.get("category_hint", "other"), "topics": x.get("topics", ["mobility"]), "country_hint": x.get("country_hint"), "funding_signal": bool(x.get("funding_signal")), "audiences": ["undergraduate"], "student_score": x["student_score"], "status": "automatic_unverified", "carried_forward": bool(x.get("carried_forward"))})
             known.add(url.rstrip("/"))
         except (KeyError, TypeError, ValueError):
             continue

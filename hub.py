@@ -6,12 +6,13 @@ import re
 import time
 from datetime import date, datetime, timezone
 from pathlib import Path
-from urllib.parse import urljoin, urlsplit, urlunsplit, parse_qs
+from urllib.parse import urljoin, urlsplit, urlunsplit, parse_qs, urlencode
 from urllib.robotparser import RobotFileParser
 
 import requests
 from bs4 import BeautifulSoup
 from intelligence import analyze, review_html
+from resilience import merge_reviews
 from publication import shortlist
 from student import assess, assess_hyp, topics, assess_agora, assess_eurodesk, assess_greek_youth
 
@@ -46,6 +47,11 @@ def clean_url(value):
         if len(ids) != 1 or not re.fullmatch(r"\d+", ids[0]):
             raise ValueError("Invalid opportunity ID")
         query = "Opportunity_id=" + ids[0]
+    if p.hostname == "euraxess.duth.gr" and p.path.rstrip("/") == "/portal":
+        ids = parse_qs(p.query).get("q", [])
+        if len(ids) != 1 or not re.fullmatch(r"node/\d+", ids[0]):
+            raise ValueError("Not a DUTH article")
+        query = urlencode({"q": ids[0]})
     return urlunsplit((p.scheme, p.netloc, p.path, query, ""))
 
 
@@ -93,7 +99,18 @@ def discover(source):
             raise RuntimeError("Public browser render failed: " + str(exc)[:180]) from exc
         soup = BeautifulSoup(markup, "html.parser")
     found = {}
-    for a in soup.select(selector):
+    anchors = list(soup.select(selector))
+    if source.get("rss"):
+        # Only feeds advertised by an accessible public HTML page, same origin and permitted by robots.
+        from feeds import feed_links
+        anchors.extend(feed_links(soup, base_url, SESSION, allowed))
+    if source.get("direct_page"):
+        heading = soup.find("h1") or soup.title
+        if heading:
+            link = clean_url(base_url)
+            uid = identifier(link)
+            found[uid] = {"id":uid,"title":heading.get_text(" ",strip=True)[:250],"url":link,"source":source["name"],"relevance_hint":True,"status":"pending_review","browser_detail":False,"greek_youth":False}
+    for a in anchors:
         title = " ".join(a.stripped_strings) or a.get("aria-label", "") or a.get("title", "")
         if re.fullmatch(r"(?i)(details\s*(?:&\s*apply)?|learn more|περισσότερα|πληροφορίες\s*&\s*αίτηση)",title.strip()):
             continue
@@ -184,7 +201,8 @@ def enrich(item):
             item.update(assess(item["title"], text))
         item["detail_status"] = "ok"
         item["checked_at"] = datetime.now(timezone.utc).isoformat()
-    except (requests.RequestException, RuntimeError, ValueError, ImportError) as exc:
+    except Exception as exc:
+        # A single page/renderer failure must not discard all other sources.
         item["detail_status"] = "error"
         item["detail_error"] = str(exc)[:200]
     return item
@@ -312,6 +330,7 @@ def build():
     approved = load("data/approved.json")
     review_file = ROOT / "review/candidates.json"
     candidates = load("review/candidates.json") if review_file.exists() else []
+    candidates = merge_reviews(candidates, ROOT / "previous")
     write("build/discovery.json", {"schema_version": 1, "opportunities": shortlist(candidates, approved)})
     write("build/opportunities.json", {"schema_version": 1,
           "updated_at": datetime.now(timezone.utc).isoformat(),
