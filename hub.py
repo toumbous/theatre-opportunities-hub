@@ -80,7 +80,10 @@ def discover(source):
     base_url = response.url
     if source.get("browser") and not soup.select(selector):
         from browser_discovery import render
-        markup, base_url = render(response.url, selector, allowed, UA)
+        try:
+            markup, base_url = render(response.url, selector, allowed, UA)
+        except Exception as exc:
+            raise RuntimeError("Public browser render failed: " + str(exc)[:180]) from exc
         soup = BeautifulSoup(markup, "html.parser")
     found = {}
     for a in soup.select(selector):
@@ -105,7 +108,7 @@ def discover(source):
         found[key] = {"id": key, "title": title, "url": link, "source": source["name"],
                       "relevance_hint": bool(TERMS.search(title)), "status": "pending_review"}
     if not found:
-        raise RuntimeError("No matching links; check access or selector")
+        raise RuntimeError("No matching links; sample paths: " + ", ".join(sorted({urlsplit(urljoin(base_url, a.get("href", ""))).path[:100] for a in soup.select("a[href]") if re.search(r"opportun|program|course|bip|share", a.get("href",""),re.I)})[:8]))
     values = list(found.values())
     if source.get("name") == "Hellenic Youth Participation":
         values.sort(key=lambda x: int(parse_qs(urlsplit(x["url"]).query)["Opportunity_id"][0]), reverse=True)

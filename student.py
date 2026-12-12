@@ -82,7 +82,10 @@ def assess_civis(title,text):
     x=assess(title,text)
     if not re.search(r"\bBIPs?\b|Blended Intensive Programmes",title,re.I): return x
     if not re.search(r"φοιτητ|φοιτήτ",text,re.I) or not re.search(r"Ε\.?Κ\.?Π\.?Α|Πανεπιστήμιο Αθηνών",text,re.I): return x
-    if not re.search(r"φυσική κινητικότητα|εξωτερικό",text,re.I) or re.search(r"αποτελέσματα|διδακτορ|προσωπικού|call for proposals",title,re.I): return x
+    if re.search(r"αποτελέσματα|διδακτορ|προσωπικού|call for proposals",title,re.I):
+        x.update(blocked=True, audience_hint="specialist", student_score=0)
+        return x
+    if not re.search(r"φυσική κινητικότητα|εξωτερικό",text,re.I): return x
     if not re.search(r"προθεσμία|έως",text,re.I): return x
     funded=bool(re.search(r"οικονομική (?:υποστήριξη|ενίσχυση)|επιχορήγηση",text,re.I))
     x.update(audience_hint="undergraduate",greece_hint=True,mobility_hint=True,blocked=False,
