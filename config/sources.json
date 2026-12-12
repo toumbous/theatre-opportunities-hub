@@ -292,5 +292,15 @@
     "browser_detail": true,
     "detail_limit": 10,
     "extra_url": "https://civis-agora.widening.eu/bip"
+  },
+  {
+    "name": "Eurodesk Ελλάδας",
+    "url": "https://erasmusplusyouth.gr/category/eurodesk/anakoinoseis-eurodesk/",
+    "extra_url": "https://erasmusplusyouth.gr/category/eurodesk/",
+    "path_pattern": "^/20\\d{2}/\\d{2}/\\d{2}/[^/]+/?$",
+    "selector": "a[href]",
+    "title_pattern": "(?i)ευκαιρ|υποτροφ|ανταλλαγ|εθελοντ|πρόσκληση|κινητικότητ|erasmus|eurodesk",
+    "detail_limit": 4,
+    "rss": true
   }
 ]

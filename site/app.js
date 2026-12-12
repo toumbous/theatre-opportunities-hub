@@ -42,6 +42,9 @@ function renderDiscovery(){
     const u=new URL(x.url);if(u.protocol!=="https:")continue;
     const card=make("article","","card");
     card.append(make("p","Πιθανή φοιτητική ευκαιρία · μη επαληθευμένη","eyebrow"),make("h2",x.title),make("p",(x.country_hint?x.country_hint+" · ":"")+(x.topics||[]).map(t=>topics[t]||t).join(", ")),make("p","Πιθανή προθεσμία: "+x.deadline_hint),make("p",x.funding_signal?"Πιθανή οικονομική υποστήριξη · επιβεβαίωση στην πηγή":"Χρηματοδότηση: δεν έχει επιβεβαιωθεί"),make("p","Επιλεξιμότητα: έλεγχος στην πηγή"),make("p","Τελευταίος έλεγχος: "+x.checked_at.slice(0,10)+(x.carried_forward?" · προηγούμενη συλλογή":""),"meta"),make("p","Πηγή: "+x.source,"meta"));
+    if(x.crosscheck_status==="deadline_agrees")card.append(make("p","Η προθεσμία συμφωνεί με τη δεύτερη πηγή · όχι πλήρης επαλήθευση","meta"));
+    else if(x.crosscheck_status==="unavailable"||x.crosscheck_status==="inconclusive")card.append(make("p","Δεν επιβεβαιώθηκε από τον αρχικό διοργανωτή","meta"));
+    if(x.original_url){try{const original=new URL(x.original_url);if(original.protocol==="https:"){const link=make("a","Αρχική πρόσκληση");link.href=original.href;link.target="_blank";link.rel="noopener noreferrer";card.append(link);}}catch{}}
     const a=make("a","Έλεγχος στην πηγή");a.href=u.href;a.target="_blank";a.rel="noopener noreferrer";card.append(a);target.append(card);
   }
 }

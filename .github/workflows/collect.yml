@@ -8,6 +8,8 @@ on:
       - 'browser_discovery.py'
       - 'feeds.py'
       - 'resilience.py'
+      - 'crosscheck.py'
+      - 'config/crosscheck.json'
       - 'intelligence.py'
       - 'publication.py'
       - 'student.py'

@@ -13,6 +13,7 @@ import requests
 from bs4 import BeautifulSoup
 from intelligence import analyze, review_html
 from resilience import merge_reviews
+from crosscheck import original_links, crosscheck_rows, CLOSED
 from publication import shortlist
 from student import assess, assess_hyp, topics, assess_agora, assess_eurodesk, assess_greek_youth, assess_swipe, assess_duth
 
@@ -192,7 +193,9 @@ def enrich(item):
             raise RuntimeError("Missing detail content")
         for node in main.select("script, style, nav, footer, header, aside"):
             node.decompose()
+        item["original_links"] = original_links(main,item["url"])
         text = main.get_text(" ", strip=True)
+        item["closed_hint"] = bool(CLOSED.search(text))
         if len(text) < 100:
             raise RuntimeError("Insufficient detail text")
         if item["source"] in ("European Youth Portal", "Eurodesk", "CIVIS Agora", "Swipe Europe"):
@@ -293,6 +296,7 @@ def collect():
     rows.sort(key=lambda x: (x.get("deadline_status") == "past",
                               x.get("detail_status") != "ok",
                               -x.get("student_score", 0), not x["relevance_hint"], x["title"].lower()))
+    crosscheck_rows(rows, SESSION, allowed, load("config/crosscheck.json"))
     public = shortlist(rows, load("data/approved.json"))
     for entry in report:
         name = entry["source"]

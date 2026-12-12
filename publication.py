@@ -2,6 +2,7 @@
 import re
 from datetime import date, datetime, timedelta, timezone
 from urllib.parse import urlsplit
+from crosscheck import reconcile, title_key as normalized_title, SECONDARY, canonical
 
 TRUSTED = {
     "Swipe Europe": ("swipeeurope.org", r"/call/[^/]+/?"),
@@ -28,9 +29,11 @@ def shortlist(rows, approved, today=None, now=None):
     now = now or datetime.now(timezone.utc)
     known = {x["url"].rstrip("/") for x in approved}
     output = []
-    title_keys = {(re.sub(r"[^\w]+", " ", x.get("title","").casefold()).strip(), x.get("deadline")) for x in approved}
-    for x in rows:
+    title_keys = {(normalized_title(x.get("title","")), x.get("deadline")) for x in approved}
+    primary_public=set()
+    for x in reconcile(rows,now):
         try:
+            if x.get("closed_hint") or x.get("crosscheck_status")=="conflict": continue
             title, url = x["title"], x["url"]
             host, path = TRUSTED[x["source"]]
             u = urlsplit(url)
@@ -48,14 +51,16 @@ def shortlist(rows, approved, today=None, now=None):
                 continue
             if x.get("audience_hint") != "undergraduate" or not x.get("greece_hint") or not x.get("mobility_hint") or x.get("blocked") or x.get("local_or_online"):
                 continue
-            title_key = (re.sub(r"[^\w]+", " ", title.casefold()).strip(), deadline.isoformat())
+            if x["source"] in SECONDARY and any(canonical(link) in primary_public for link in x.get("original_links",[])): continue
+            title_key = (normalized_title(title), deadline.isoformat())
             if title_key in title_keys:
                 continue
             title_keys.add(title_key)
             output.append({"title": title[:250], "url": url, "source": x["source"],
                            "deadline_hint": deadline.isoformat(), "checked_at": checked.isoformat(),
-                           "category_hint": x.get("category_hint", "other"), "topics": x.get("topics", ["mobility"]), "country_hint": x.get("country_hint"), "funding_signal": bool(x.get("funding_signal")), "audiences": ["undergraduate"], "student_score": x["student_score"], "status": "automatic_unverified", "carried_forward": bool(x.get("carried_forward"))})
+                           "category_hint": x.get("category_hint", "other"), "topics": x.get("topics", ["mobility"]), "country_hint": x.get("country_hint"), "funding_signal": bool(x.get("funding_signal")), "audiences": ["undergraduate"], "student_score": x["student_score"], "status": "automatic_unverified", "carried_forward": bool(x.get("carried_forward")), "crosscheck_status": x.get("crosscheck_status", "not_linked"), "original_url": x.get("original_url")})
             known.add(url.rstrip("/"))
+            if x["source"] not in SECONDARY: primary_public.add(canonical(url))
         except (KeyError, TypeError, ValueError):
             continue
     return sorted(output, key=lambda x: (-x["student_score"], x["deadline_hint"]))[:30]
