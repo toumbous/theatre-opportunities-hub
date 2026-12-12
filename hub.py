@@ -73,7 +73,7 @@ def discover(source):
     response.raise_for_status()
     if urlsplit(response.url).hostname.removeprefix("www.") != urlsplit(url).hostname.removeprefix("www."):
         raise RuntimeError("Unexpected redirect")
-    soup = BeautifulSoup(response.text, "html.parser")
+    soup = BeautifulSoup(response.content, "html.parser", from_encoding="utf-8")
     if "just a moment" in soup.title.get_text().lower() if soup.title else False:
         raise RuntimeError("Access challenge; not bypassing")
     found = {}
@@ -111,7 +111,7 @@ def enrich(item):
         response = SESSION.get(item["url"], timeout=12, allow_redirects=False)
         if response.status_code != 200:
             raise RuntimeError("Detail HTTP " + str(response.status_code))
-        soup = BeautifulSoup(response.text, "html.parser")
+        soup = BeautifulSoup(response.content, "html.parser", from_encoding="utf-8")
         if soup.title and "just a moment" in soup.title.get_text().lower():
             raise RuntimeError("Access challenge")
         main = soup.select_one("main, [role=main], article, #content")
