@@ -13,6 +13,7 @@ import requests
 from bs4 import BeautifulSoup
 from intelligence import analyze, review_html
 from publication import shortlist
+from student import assess
 
 ROOT = Path(__file__).resolve().parent
 UA = "UniversityMobilityHub/0.1"
@@ -112,6 +113,7 @@ def enrich(item):
         if len(text) < 100:
             raise RuntimeError("Insufficient detail text")
         item.update(analyze(item["title"], text))
+        item.update(assess(item["title"], text))
         item["detail_status"] = "ok"
         item["checked_at"] = datetime.now(timezone.utc).isoformat()
     except (requests.RequestException, RuntimeError, ValueError) as exc:
@@ -140,23 +142,26 @@ def collect():
         years = [int(y) for y in re.findall(r"\b20\d{2}\b", title)]
         old = bool(years and max(years) < date.today().year)
         organisation = bool(re.search(r"residency hosts|call for organisations|call for organizations|chapter proposals|job vacancy", title, re.I))
-        return (old, organisation, not item["relevance_hint"], -max(years, default=date.today().year))
+        student = bool(re.search(r"student|youth|young|teen|summer school|volunteer|exchange|criticism", title, re.I))
+        return (old, organisation, not student, not item["relevance_hint"], -max(years, default=date.today().year))
     rows = sorted(found.values(), key=priority)
     # Bound network requests and prioritize likely relevant candidates across sources.
     selected = []
     for source in sources:
         pool = [x for x in rows if x["source"] == source["name"]]
-        selected.extend(pool[:4])
-        tail = pool[4:]
+        limit = source.get("detail_limit", 8)
+        top = limit // 2
+        selected.extend(pool[:top])
+        tail = pool[top:]
         if tail:
-            offset = (date.today().toordinal() * 4) % len(tail)
-            selected.extend((tail[offset:] + tail[:offset])[:4])
+            offset = (date.today().toordinal() * top) % len(tail)
+            selected.extend((tail[offset:] + tail[:offset])[:limit-top])
     for item in selected:
         enrich(item)
         time.sleep(2)
     rows.sort(key=lambda x: (x.get("deadline_status") == "past",
                               x.get("detail_status") != "ok",
-                              -x.get("score", 0), not x["relevance_hint"], x["title"].lower()))
+                              -x.get("student_score", 0), not x["relevance_hint"], x["title"].lower()))
     report.append({"detail_checked": len(selected), "detail_ok": sum(x.get("detail_status") == "ok" for x in selected)})
     write("review/candidates.json", rows)
     (ROOT / "review" / "index.html").write_text(review_html(rows, report), encoding="utf-8")
@@ -184,8 +189,11 @@ def active(records, today=None):
             continue
         seen.add(uid)
         if deadline >= today:
-            result.append({**{k: item[k] for k in required}, "id": uid})
-    return sorted(result, key=lambda x: x["deadline"])
+            audiences = item.get("audiences", ["specialist"])
+            if not isinstance(audiences, list) or not audiences or not set(audiences) <= {"undergraduate", "postgraduate", "researcher", "artist", "specialist"}:
+                raise ValueError("Invalid audience")
+            result.append({**{k: item[k] for k in required}, "id": uid, "audiences": audiences, "student_score": item.get("student_score", 0)})
+    return sorted(result, key=lambda x: (-x["student_score"], x["deadline"]))
 
 
 def embed_markup(html):
