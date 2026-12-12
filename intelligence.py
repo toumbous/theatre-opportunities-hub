@@ -25,6 +25,8 @@ LOCATION = re.compile(r"\b(?:activity location|host country|location|venue)\s*[:
 
 
 def parse_date(raw):
+    # Greek month-first portal dates must not be interpreted as day-first numeric dates.
+    raw = re.sub(r"^("+MONTH+r")\.?\s+(\d{1,2})(?:st|nd|rd|th)?\s*,?\s*(\d{4})$",r"\2 \1 \3",raw.strip(),flags=re.I)
     raw = re.sub(r"(?<=\d)η\b", "", raw)
     for i, month in enumerate(("Ιανουαρίου","Φεβρουαρίου","Μαρτίου","Απριλίου","Μαΐου","Ιουνίου","Ιουλίου","Αυγούστου","Σεπτεμβρίου","Οκτωβρίου","Νοεμβρίου","Δεκεμβρίου"),1):
         raw = re.sub(month, str(i), raw, flags=re.I)
@@ -35,7 +37,7 @@ def parse_date(raw):
     raw = raw.replace(",", " ").replace(".", " ").strip()
     raw = re.sub(r"\s+", " ", raw)
     # Slash numeric dates follow European day/month/year convention.
-    for fmt in ("%Y-%m-%d", "%d/%m/%Y", "%d %m %Y", "%m %d %Y", "%d %B %Y", "%d %b %Y", "%B %d %Y", "%b %d %Y"):
+    for fmt in ("%Y-%m-%d", "%d/%m/%Y", "%d %m %Y", "%d %B %Y", "%d %b %Y", "%B %d %Y", "%b %d %Y"):
         try:
             return datetime.strptime(raw.replace("Sept", "Sep"), fmt).date().isoformat()
         except ValueError:
